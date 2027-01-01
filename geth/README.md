@@ -36,7 +36,7 @@ Signer nodes additionally unlock only their own signer account locally
 behind rate limiting; never expose `personal`/`admin` APIs publicly.
 
 ## Verify
-- `eth_chainId` returns `0xbdbb1` (777001) on the testnet candidate.
+- `eth_chainId` returns `0xbdb29` (777001) on the testnet candidate.
 - MetaMask/Rabby/Trust can add the network and sign a testnet transfer.
 - Explorer (Blockscout) indexes blocks/txs from the RPC endpoint.
 - Genesis alloc total equals the published checksum/amounts exactly.
