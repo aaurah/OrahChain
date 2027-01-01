@@ -74,6 +74,7 @@ input,textarea{width:100%;max-width:100%;min-width:0;background:#1c1c1c;color:#f
       <div class="seed" id="mainnetSeedPhrase"></div>
       <div class="label">Mainnet address — safe to share, do not fund yet</div>
       <div class="addr" id="mainnetAddr">—</div>
+      <p><b>Balance: 0 ORAH — mainnet not launched.</b> Get/send disabled.</p>
       <label class="check"><input type="checkbox" id="mainnetSeedSaved">
         <span>I understand mainnet is not launched, no coins/send, and hardware/offline is safer.</span></label>
       <button id="mainnetHideSeed" class="secondary" disabled>🙈 Hide 12 words</button>
@@ -86,11 +87,15 @@ input,textarea{width:100%;max-width:100%;min-width:0;background:#1c1c1c;color:#f
       <textarea id="mainnetSeedDisabled" rows="2" placeholder="Seed phrase import disabled on mainnet — never paste mainnet seed into a website" disabled></textarea>
       <button id="mainnetWatchBtn" class="secondary">👀 View watch-only address</button>
       <div class="addr" id="mainnetWatchResult">Mainnet not launched — balance/send unavailable.</div>
+      <p><b>Balance: 0 ORAH — mainnet not launched.</b></p>
+      <button id="mainnetImportGetLocked" class="secondary" disabled>🪙 Get mainnet coins — disabled</button>
+      <button id="mainnetImportSendLocked" class="secondary" disabled>➡️ Send mainnet coins — disabled</button>
     </div>
     <button id="mainnetSendLocked" disabled>➡️ Send mainnet coins — locked</button>
     <button id="mainnetGetLocked" class="secondary" disabled>🪙 Generate mainnet coins — locked</button>
   </div>
   <div id="testnetTop">
+    <p><b>Easy:</b> 1️⃣ Create or Import seed &nbsp;→&nbsp; 2️⃣ Get free 100 &nbsp;→&nbsp; 3️⃣ Send to friend</p>
     <div class="label">Create Wallet</div>
     <button id="topCreate">➕ Create Wallet — testnet</button>
     <div id="topSeedBox" class="hidden">
@@ -103,8 +108,8 @@ input,textarea{width:100%;max-width:100%;min-width:0;background:#1c1c1c;color:#f
     <p><b>Import / restore / view with seed phrase:</b> paste 12 words OR private key (demo/testnet only).</p>
     <textarea id="topSeed" rows="3" placeholder="Paste 12-word seed phrase OR private key (testnet demo only)" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
     <p class="warn">⚠️ Never paste a real/mainnet seed phrase or private key into any website. Paste stays in this browser — never sent to a server, never logged, box clears after use.</p>
-    <button id="topView" class="secondary">👀 View coins</button>
-    <button id="topRestore" class="secondary">✅ Import / restore this wallet</button>
+    <button id="topRestore">📥 Import seed — show my coins</button>
+    <button id="topView" class="secondary">👀 View coins only</button>
     <div class="label">Wallet address — safe to share</div>
     <div class="addr" id="topAddr">No wallet yet — create or restore above</div>
     <div class="label">Testnet balance</div>
@@ -607,8 +612,8 @@ $("mainnetWatchBtn").onclick = () => {
   if (!/^0x[0-9a-fA-F]{40}$/.test(addr))
     return say("Paste a valid mainnet public address 0x… Watch-only, no seed.", true);
   $("mainnetWatchResult").textContent = addr +
-    " — watch-only. Mainnet not launched, no balance/send yet.";
-  say("Watch-only mainnet address shown. No seed imported, no coins/send.");
+    " — watch-only. Balance: 0 ORAH, mainnet not launched. Get/send disabled.";
+  say("Mainnet address shown. Balance 0 / not launched. Get/send disabled. No seed imported.");
 };
 setNetwork("testnet");
 $("netMainnet").onclick = () => setNetwork("mainnet");
@@ -645,8 +650,9 @@ async function topFromInput(restore) {
   topWallet = { priv, phrase: null, addr: await addressOf(priv) };
   if (restore) { wallets.me = topWallet; active = "me"; }
   const b = await renderTopWallet();
-  say((restore ? "✅ Wallet restored. " : "👀 Coins viewed. ") +
+  say((restore ? "✅ Imported — address + coins shown above. Next: tap Get free 100, then Send to friend. " : "👀 Coins viewed. ") +
     "Testnet balance: " + b.balance_orah + " ORAH.");
+  if (restore) $("topGetFree").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 $("topView").onclick = async () => { try { await topFromInput(false); }
   catch(e){ say(e.message, true); } };

@@ -423,13 +423,13 @@ const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
                        "Only a salted hash stays in this browser",
                        "never sent to a server/chat",
                        "Create Wallet — testnet", "Import Wallet",
-                       "Import / restore this wallet",
+                       "Import seed — show my coins", "Get free 100", "Send to friend",
                        'id="mainnetCreate"', "Create Wallet — mainnet (local only)",
                        'id="mainnetImportBtn"', "Import Wallet — mainnet watch-only",
                        'id="mainnetSeedDisabled"', "Seed phrase import disabled on mainnet",
                        "never paste mainnet seed into a website",
                        "hardware/offline", "do not fund",
-                       'id="mainnetWatchAddr"', "watch-only",
+                       'id="mainnetWatchAddr"', "watch-only", "Balance: 0 ORAH", "mainnetImportGetLocked", "Get mainnet coins — disabled", "Send mainnet coins — disabled",
                        "/wallet/wallet.js?v=no-88-downloads-1"):
             self.assertIn(needle, html)
         for needle in ("validateWalletPassword", "validateWalletPin",
