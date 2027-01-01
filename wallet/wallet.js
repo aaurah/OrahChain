@@ -146,49 +146,6 @@ async function generateManyDemoWallets(count) {
   }
   return out;
 }
-/* ---- Offline bulk wallets: LOCAL ONLY, public-address export only ----
-   For the remaining founder wallets (default 86, labels from 3). Seeds are
-   generated in this browser, revealed one at a time for paper/metal, then
-   cleared. There is deliberately NO seed/private-key Excel or file export
-   here: a seed Excel is demo/testnet only and must never be used for
-   mainnet/original coins. Export below contains public addresses only. */
-async function generateOfflineBulkWallets(count = 86, startNumber = 3) {
-  const n = Number(count), start = Number(startNumber);
-  if (!Number.isInteger(n) || n < 1 || n > 200)
-    throw new Error("Enter a whole number from 1 to 200.");
-  if (!Number.isInteger(start) || start < 1 || start > 10000)
-    throw new Error("Start number must be a whole number from 1 to 10000.");
-  const out = [], seen = new Set();
-  while (out.length < n) {
-    const made = await createWalletWithSeed();
-    const address = await addressOf(made.priv);
-    if (seen.has(address)) continue;
-    seen.add(address);
-    out.push({ number: start + out.length, address, phrase: made.phrase,
-      paperSaved: false });
-  }
-  return out;
-}
-function publicAddressesCsv(wallets) {
-  if (!Array.isArray(wallets) || !wallets.length)
-    throw new Error("Generate offline wallets first.");
-  const rows = [["number", "public_address"]];
-  for (const w of wallets) {
-    if (!/^0x[0-9a-fA-F]{40}$/.test(w.address || ""))
-      throw new Error("Bad public address in list.");
-    rows.push([w.number, w.address.toLowerCase()]);
-  }
-  return rows.map(r => r.join(",")).join("\n") + "\n";
-}
-function publicAddressesText(wallets) {
-  if (!Array.isArray(wallets) || !wallets.length)
-    throw new Error("Generate offline wallets first.");
-  return wallets.map(w => {
-    if (!/^0x[0-9a-fA-F]{40}$/.test(w.address || ""))
-      throw new Error("Bad public address in list.");
-    return w.number + ". " + w.address.toLowerCase();
-  }).join("\n") + "\n";
-}
 function demoWalletsExcel(wallets) {
   if (!Array.isArray(wallets) || !wallets.length)
     throw new Error("Generate demo wallets first.");
@@ -314,126 +271,6 @@ function paperWalletsHtml(wallets) {
 }
 
 
-/* ---- Offline bulk paper wallets: Print / Save PDF, LOCAL ONLY ----
-   One printed page per bulk wallet: public address + 12-word seed only
-   (bulk wallets deliberately carry no private-key field). Generated and
-   printed entirely in this browser; no network call. A printed page or
-   saved PDF is a plain-text secret: anyone with the paper, PDF, printer
-   copy or printer memory can steal that wallet. Fresh offline generation
-   only for mainnet/original coins; anything generated online is
-   DEMO/TESTNET ONLY and must never be reused for mainnet/real money.
-   An optional password gate in the page only locks the print button in
-   this browser session; it does NOT encrypt the paper or the PDF. */
-function offlineBulkPaperWalletsHtml(wallets) {
-  if (!Array.isArray(wallets) || !wallets.length)
-    throw new Error("Generate offline wallets first.");
-  const esc = v => String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-  return wallets.map(w => {
-    if (!w || !Number.isInteger(w.number) ||
-        !/^0x[0-9a-fA-F]{40}$/.test(w.address || ""))
-      throw new Error("Bad offline bulk wallet in list.");
-    const words = String(w.phrase || "").trim().split(/\s+/).filter(Boolean);
-    if (words.length !== 12)
-      throw new Error("Wallet " + w.number + " seed already hidden/cleared — cannot print PDF. Reveal/write each remaining seed, or generate a fresh offline set.");
-    return "<section class=\"paper-page\">" +
-      "<h2>OrahChain Paper Wallet " + esc(w.number) + "</h2>" +
-      "<p class=\"paper-warn\"><b>SECRET PAPER WALLET. Anyone who sees this page, " +
-      "the saved PDF, a printer copy or printer memory can steal this wallet. " +
-      "Keep offline in a safe place. Never photo, screenshot, email, cloud-save or share.</b></p>" +
-      "<p class=\"paper-warn\"><b>Fresh offline only for mainnet/original coins. " +
-      "If this seed was generated online, it is DEMO/TESTNET ONLY — never reuse " +
-      "it for mainnet or real money. Mainnet still needs audit, legal, validators " +
-      "and genesis launch; this page alone creates no original coins or value.</b></p>" +
-      "<p><b>Planned founder allocation (label only, not a balance):</b> " +
-      esc(DEMO_ALLOCATION_ORAH) + " ORAH</p>" +
-      "<p><b>Public address (safe to share):</b></p><p class=\"paper-mono\">" +
-      esc(w.address.toLowerCase()) + "</p>" +
-      "<p><b>12-word seed phrase (SECRET):</b></p><p class=\"paper-seed\">" +
-      esc(words.map((word, i) => (i + 1) + ". " + word).join("  ")) + "</p>" +
-      "<p>Restore only in a trusted offline/hardware wallet flow. Never paste a " +
-      "real/mainnet seed phrase into any website. Share the public address only " +
-      "for the genesis list.</p>" +
-      "</section>";
-  }).join("\n");
-}
-
-
-/* Actual PDF file, generated locally with no library/network. iOS Safari
-   print-to-PDF is unreliable from a saved offline page, so the one-click
-   flow shares/downloads this real .pdf file (Save to Files) and keeps
-   window.print() only as fallback. Plain-text secret: anyone with the
-   PDF can steal every wallet in it. */
-function offlineBulkPaperWalletsPdf(wallets) {
-  if (!Array.isArray(wallets) || !wallets.length)
-    throw new Error("Generate offline wallets first.");
-  const esc = v => String(v).replace(/\\/g, "\\\\")
-    .replace(/\(/g, "\\(").replace(/\)/g, "\\)")
-    .replace(/[^\x20-\x7e]/g, "-");
-  const wrap = (text, max) => {
-    const lines = []; let line = "";
-    for (const word of String(text).split(/\s+/)) {
-      if ((line + " " + word).trim().length > max) { lines.push(line); line = word; }
-      else line = (line + " " + word).trim();
-    }
-    if (line) lines.push(line);
-    return lines;
-  };
-  const streams = wallets.map(w => {
-    if (!w || !Number.isInteger(w.number) ||
-        !/^0x[0-9a-fA-F]{40}$/.test(w.address || ""))
-      throw new Error("Bad offline bulk wallet in list.");
-    const words = String(w.phrase || "").trim().split(/\s+/).filter(Boolean);
-    if (words.length !== 12)
-      throw new Error("Wallet " + w.number + " seed already hidden/cleared - cannot make PDF.");
-    const rows = [
-      [22, "OrahChain Paper Wallet " + w.number], [13, ""],
-      [13, "SECRET PAPER WALLET - anyone with this PDF can steal this wallet."],
-      [13, "Keep offline in a safe place. Never photo, screenshot, email,"],
-      [13, "cloud-save or share. Own printer / On My iPhone only."], [13, ""],
-      [13, "Fresh offline only for mainnet/original coins. If generated"],
-      [13, "online: DEMO/TESTNET ONLY, never reuse for mainnet/real money."],
-      [13, "Mainnet still needs audit, legal, validators and genesis."],
-      [13, ""], [13, "Planned founder allocation (label only): " + DEMO_ALLOCATION_ORAH + " ORAH"],
-      [13, ""], [15, "Public address (safe to share):"],
-      [13, w.address.toLowerCase().slice(0, 42)],
-      [13, ""], [15, "12-word seed phrase (SECRET):"]];
-    for (let i = 0; i < 12; i += 3)
-      rows.push([17, [0,1,2].map(j => (i+j+1) + ". " + words[i+j]).join("   ")]);
-    rows.push([13, ""], [13, "Restore only in a trusted offline/hardware wallet flow."],
-      [13, "Never paste a real/mainnet seed into any website."],
-      [13, "Share the public address only for the genesis list."]);
-    let y = 790, out = "BT /F1 13 Tf 0 0 0 rg\n";
-    for (const [size, text] of rows) {
-      if (text) out += "/F1 " + size + " Tf 48 " + y + " Td (" + esc(text) + ") Tj -48 " + (-y) + " Td\n";
-      y -= size + 12;
-    }
-    return out + "ET\n0 0 0 RG 2 w 36 36 523 770 re S\n";
-  });
-  const objects = [];
-  const pageIds = streams.map((_, i) => 4 + i * 2);
-  objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
-  objects[2] = "<< /Type /Pages /Kids [" + pageIds.map(id => id + " 0 R").join(" ") +
-    "] /Count " + streams.length + " >>";
-  objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
-  streams.forEach((stream, i) => {
-    objects[pageIds[i]] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] " +
-      "/Resources << /Font << /F1 3 0 R >> >> /Contents " + (pageIds[i] + 1) + " 0 R >>";
-    objects[pageIds[i] + 1] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "endstream";
-  });
-  let pdf = "%PDF-1.4\n"; const offsets = [0];
-  for (let i = 1; i < objects.length; i++) {
-    offsets[i] = pdf.length;
-    pdf += i + " 0 obj\n" + objects[i] + "\nendobj\n";
-  }
-  const xref = pdf.length;
-  pdf += "xref\n0 " + objects.length + "\n0000000000 65535 f \n";
-  for (let i = 1; i < objects.length; i++)
-    pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
-  pdf += "trailer\n<< /Size " + objects.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n";
-  return new TextEncoder().encode(pdf);
-}
-
 /* ---- Local wallet lock: password / PIN / passkey gate ----
    Password and PIN are never stored in plain text and never sent to a
    server. Only a salted PBKDF2 hash is kept in this browser. This is a
@@ -537,10 +374,8 @@ if (typeof module !== "undefined") module.exports =
   { addressOf, sign, canon, parseOrah, exportEncrypted, importEncrypted, CHAIN_ID,
     BIP39_WORDS, entropyToMnemonic, mnemonicToEntropy, mnemonicToSeed,
     privateKeyFromMnemonic, createWalletWithSeed, DEMO_ALLOCATION_ORAH,
-    generateManyDemoWallets, generateOfflineBulkWallets, publicAddressesCsv,
-    publicAddressesText, demoWalletsExcel, demoAddressesCsv, exportManyEncrypted,
+    generateManyDemoWallets, demoWalletsExcel, demoAddressesCsv, exportManyEncrypted,
     importManyEncrypted, saveTextFile, privateKeyFromInput, parseWalletFileAddresses,
     paperPasswordHash, paperPasswordMatches, paperWalletsHtml,
-    offlineBulkPaperWalletsHtml, offlineBulkPaperWalletsPdf,
     validateWalletPassword, validateWalletPin, walletCredentialHash,
     walletCredentialMatches, passkeySupported };
