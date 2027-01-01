@@ -107,8 +107,7 @@ const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
                        "I wrote My Wallet 12 words on paper",
                        "I wrote Friend Wallet 12 words on paper",
                        "Send 1 coin My Wallet", "My wallets",
-                       "next2", "next3", "savedMe", "savedFriend", "Show 88 addresses",
-                       "Send to this address", "NEVER shown", "load88"):
+                       "next2", "next3", "savedMe", "savedFriend"):
             self.assertIn(needle, html)
         # seed never in any fetch body
         for line in html.splitlines():
@@ -184,7 +183,7 @@ const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
                      'id="easyCount"', 'id="easyExcelBtn"',
                      "Download Excel with coins + seed + keys"):
             self.assertNotIn(gone, html)
-        self.assertIn("/wallet/wallet.js?v=no-88-downloads-1", html)
+        self.assertIn("/wallet/wallet.js?v=clean-wallet-1", html)
         server = open(f"{ROOT}/orahchain/server.py").read()
         self.assertIn("urlparse(self.path).path", server)
         self.assertIn('"Cache-Control", "no-store"', server)
@@ -277,25 +276,24 @@ const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
         self.assertFalse(d["keysLeaked"])
         self.assertEqual(d["dupes"], [d["firstAddr"]])  # private key not an address
 
-    def test_view_coins_ui_top_local_only(self):
+    def test_duplicate_view_and_88_sections_removed(self):
         html = open(f"{ROOT}/wallet/index.html").read()
-        # View-my-coins remains, before the wizard.
-        self.assertLess(html.index("viewCoinsCard"), html.index("screen1"))
-        for needle in ("View my coins", 'id="viewSecret"', 'id="viewCoinsBtn"',
-                       "Coins are <b>not inside the Excel file</b>",
-                       "71,590.90909091", "On-chain testnet balance",
-                       "Restore this wallet", "Get free 100 testnet coins",
-                       "Send coins from this wallet", 'id="viewClear" checked',
-                       "Clear the box after viewing",
-                       "Never paste a real/mainnet seed phrase",
-                       "never sent to a server", 'id="viewFile"',
-                       "never uploaded", "parseWalletFileAddresses",
-                       "privateKeyFromInput", "balanceOf(viewedWallet.addr)"):
+        for gone in ("View my coins", 'id="viewCoinsCard"', 'id="viewSecret"',
+                     'id="viewCoinsBtn"', 'id="viewFile"', "Or open your Excel/CSV file",
+                     "88 Founder Wallets", "Show 88 addresses", "Genesis 88",
+                     'id="load88"', 'id="list88"'):
+            self.assertNotIn(gone, html)
+        # One Create/Import top flow remains, before wizard.
+        self.assertLess(html.index("easyTopCard"), html.index("screen1"))
+        self.assertEqual(html.count('id="topSeed"'), 1)
+        for needle in ('id="topCreate"', 'id="topRestore"', 'id="topBalance"',
+                       'id="topGetFree"', 'id="topSend"', 'id="lockPw"',
+                       'id="lockPin"', 'id="passkeyEnable"',
+                       "network-switch", 'href="/explorer"'):
             self.assertIn(needle, html)
-        # Secret never in any fetch body / JSON payload.
         for line in html.splitlines():
             if "body:" in line or "JSON.stringify" in line:
-                self.assertNotIn("viewsecret", line.lower())
+                self.assertNotIn("topseed", line.lower())
                 self.assertNotIn("phrase", line.lower())
 
     def test_balance_cards_stack_full_width_mobile_no_overflow(self):
@@ -354,7 +352,7 @@ const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
                      "Print / Save PDF paper wallets", "window.print()",
                      'id="paperPrint"'):
             self.assertNotIn(gone, html)
-        self.assertIn("/wallet/wallet.js?v=no-88-downloads-1", html)
+        self.assertIn("/wallet/wallet.js?v=clean-wallet-1", html)
 
 class TestNetworkLockPasskeyTop(unittest.TestCase):
     def test_password_pin_hash_and_passkey_support(self):
@@ -396,9 +394,8 @@ const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
         js = open(f"{ROOT}/wallet/wallet.js").read()
         # Network switch is top-right header, before wallet cards.
         self.assertLess(html.index("network-switch"), html.index("easyTopCard"))
-        self.assertLess(html.index("easyTopCard"), html.index("viewCoinsCard"))
         for needle in ("topbar", "network-switch", 'aria-label="Choose network"',
-                       'href="/explorer"', 'href="/genesis"'):
+                       'href="/explorer"'):
             self.assertIn(needle, html)
         for needle in ("🧪 Testnet", "🔒 Mainnet", "not launched",
                        "MAINNET NOT LAUNCHED — locked",
@@ -407,7 +404,7 @@ const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
                        "Generate mainnet coins — locked",
                        "paste a mainnet seed phrase/private key into this website",
                        'id="topCreate"', 'id="topSeed"', 'id="topView"',
-                       'id="topRestore"', "View coins", "Restore this wallet",
+                       'id="topRestore"', "View coins only",
                        "Generate / get free 100 testnet coins",
                        'id="topFriend"', "Send coins to friend",
                        'id="lockPw"', "Create / change password",
@@ -430,7 +427,7 @@ const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
                        "never paste mainnet seed into a website",
                        "hardware/offline", "do not fund",
                        'id="mainnetWatchAddr"', "watch-only", "Balance: 0 ORAH", "mainnetImportGetLocked", "Get mainnet coins — disabled", "Send mainnet coins — disabled",
-                       "/wallet/wallet.js?v=no-88-downloads-1"):
+                       "/wallet/wallet.js?v=clean-wallet-1"):
             self.assertIn(needle, html)
         for needle in ("validateWalletPassword", "validateWalletPin",
                        "walletCredentialHash", "walletCredentialMatches",
