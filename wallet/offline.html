@@ -41,7 +41,7 @@ input[type=password]{font-size:20px}
 
 <div class="card">
   <h2>⚡ Single click: 86 wallets PDF</h2>
-  <p>Save this page first (step 1 below), airplane mode ON, reopen the saved page. Then tick both boxes and tap the one big button — it generates <b>86 wallets, labels 3–88</b>, and opens <b>Print / Save PDF</b> straight away. No extra steps.</p>
+  <p>Save this page first (step 1 below), airplane mode ON, reopen the saved page. Then tick both boxes and tap the one big button — it generates <b>86 wallets, labels 3–88</b>, and creates a real <b>PDF file</b> straight away. iPhone: choose <b>Save to Files → On My iPhone</b> (not iCloud). No extra steps; print is fallback only.</p>
   <label class="check"><input type="checkbox" id="oneClickOfflineAck">
     <span>Airplane mode is ON, Wi-Fi/mobile data/Bluetooth are OFF, and this is a fresh offline device/browser.</span></label>
   <label class="check"><input type="checkbox" id="oneClickPdfAck">
@@ -49,7 +49,9 @@ input[type=password]{font-size:20px}
   <button id="oneClick86Pdf" class="one-click" disabled>⚡ Create 86 wallets + PDF<br>(labels 3–88)</button>
   <p id="oneClickStatus" class="sub">One click only after both ticks. Generated locally in this browser — no network calls, no server upload. Online-generated seeds are DEMO/TESTNET ONLY; fresh offline only for mainnet/original coins.</p>
   <div id="oneClickExport" class="hidden">
-    <p class="ok">PDF step opened ✅ Check the paper/PDF is saved safe offline. Then export public addresses only for genesis — no seeds in this export.</p>
+    <p class="ok" id="oneClickPdfHelp">PDF file ready ✅ iPhone: tap Save PDF file, then Save to Files → On My iPhone (not iCloud). Check Files app opens it. Then export public addresses only — no seeds in that export.</p>
+    <button id="oneClickSavePdf" class="one-click">⬇️ Save PDF file (86 wallets)</button>
+    <button id="oneClickPrintFallback" class="secondary">🖨️ Print fallback (only if PDF save fails)</button>
     <button id="oneClickCopyPublic" class="secondary">📋 Copy 86 public addresses only</button>
     <button id="oneClickDownloadCsv" class="secondary">⬇️ Download 86 public addresses CSV only</button>
     <button id="oneClickDownloadText" class="secondary">⬇️ Download 86 public addresses text only</button>
@@ -120,7 +122,8 @@ input[type=password]{font-size:20px}
   <p id="bulkPdfGateStatus" class="sub">No PDF password gate set — print unlocks after generating wallets and ticking the warning below.</p>
   <label class="check"><input type="checkbox" id="bulkPdfAck">
     <span>I understand the paper/PDF contains every seed, anyone with it can steal the wallets, and I will use my own printer / save only offline On My iPhone, never cloud/email/share.</span></label>
-  <button id="printBulkPdf" disabled>🖨️ Print / Save PDF — one page per wallet</button>
+  <button id="downloadBulkPdfFile" disabled>⬇️ Download / Save PDF file — iPhone Save to Files</button>
+  <button id="printBulkPdf" class="secondary" disabled>🖨️ Print / Save PDF — one page per wallet</button>
   <label class="check"><input type="checkbox" id="bulkPdfSavedAck" disabled>
     <span>I actually printed/saved the PDF and kept it safe offline. Now clear every seed from this browser.</span></label>
   <button id="clearBulkSeeds" class="secondary" disabled>🙈 Clear all seeds + unlock public addresses export</button>
@@ -209,7 +212,7 @@ function refreshOneClickButton() {
   const cleared = bulkWallets.length > 0 && bulkWallets.every(w => !w.phrase);
   $("oneClick86Pdf").disabled = !ticks || cleared;
   $("oneClick86Pdf").innerHTML = bulkWallets.length && !cleared
-    ? "🖨️ Open Print / Save PDF again<br>(same 86 wallets, labels 3–88)"
+    ? "⬇️ Save PDF file again<br>(same 86 wallets, labels 3–88)"
     : "⚡ Create 86 wallets + PDF<br>(labels 3–88)";
 }
 function bulkDoneCount() { return bulkWallets.filter(w => w.paperSaved && !w.phrase).length; }
@@ -227,10 +230,11 @@ function bulkRefresh() {
   const allSeedsPresent = total > 0 && bulkWallets.every(w => !!w.phrase);
   $("printBulkPdf").disabled = !(allSeedsPresent && $("bulkPdfAck").checked &&
     (!bulkPdfGate || bulkPdfUnlocked));
+  $("downloadBulkPdfFile").disabled = $("printBulkPdf").disabled;
   $("bulkPdfSavedAck").disabled = !(bulkPdfPrintAttempted && total > 0 && !ready);
   $("clearBulkSeeds").disabled = !(bulkPdfPrintAttempted &&
     $("bulkPdfSavedAck").checked && total > 0 && !ready);
-  $("oneClickExport").classList.toggle("hidden", !(bulkPdfPrintAttempted && total > 0));
+  $("oneClickExport").classList.toggle("hidden", !(total > 0 && (bulkPdfPrintAttempted || allSeedsPresent)));
   $("oneClickClearSeeds").disabled = !(bulkPdfPrintAttempted &&
     $("oneClickPdfSavedAck").checked && total > 0 && !ready);
   refreshOneClickButton();
@@ -343,6 +347,46 @@ addEventListener("afterprint", () => {
   clearBulkPrintArea(); bulkRefresh();
   say("Print screen closed. Check paper/PDF is saved safe offline, tick saved below, then clear all seeds. Anyone with paper/PDF can steal every wallet.");
 });
+async function saveBulkPdfFile() {
+  if (!bulkWallets.length) throw new Error("Generate offline wallets first.");
+  if (!$("bulkPdfAck").checked)
+    throw new Error("Tick PDF warning first — anyone with the PDF can steal every wallet.");
+  if (bulkPdfGate && !bulkPdfUnlocked)
+    throw new Error("PDF password gate locked — unlock below first.");
+  const bytes = offlineBulkPaperWalletsPdf(bulkWallets);
+  const name = "orahchain-86-paper-wallets-3-88-SECRET.pdf";
+  const file = new File([bytes], name, { type: "application/pdf" });
+  bulkPdfPrintAttempted = true; bulkRefresh();
+  if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+    try {
+      await navigator.share({ files: [file], title: name });
+      $("oneClickPdfHelp").textContent = "Save sheet closed ✅ Open Files app → On My iPhone and check the PDF opens (86 pages). If you cancelled or saved to iCloud, tap Save PDF file again and choose On My iPhone. Never email/cloud/share this PDF.";
+      say("PDF save sheet closed ✅ Check Files → On My iPhone, PDF opens, 86 pages. Anyone with PDF can steal every wallet.");
+      return "share";
+    } catch (e) {
+      if (e && e.name === "AbortError") {
+        $("oneClickPdfHelp").textContent = "Save cancelled — wallets are still here, do not close page. Tap the big Save PDF file button again, then Save to Files → On My iPhone. If no Save to Files option, use Print fallback.";
+        say("PDF save cancelled. Tap Save PDF file again → Save to Files → On My iPhone.", true);
+        return "cancelled";
+      }
+      /* share failed (often iOS gesture expiry after generation): fall through */
+    }
+  }
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    a.download = name; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    $("oneClickPdfHelp").textContent = "PDF download started ✅ iPhone: if PDF preview opens, tap Share icon → Save to Files → On My iPhone. Check Files app. If nothing downloaded, tap Save PDF file again or Print fallback. Never cloud/email/share.";
+    say("PDF download started ✅ If preview opens: Share → Save to Files → On My iPhone.");
+    return "download";
+  } catch (e) {
+    $("oneClickPdfHelp").textContent = "PDF download blocked by browser. Wallets still here — do not close page. Tap Print fallback, then own printer or Save to Files if iOS offers it.";
+    say("PDF download blocked. Use Print fallback below. Do not close page.", true);
+    return "blocked";
+  }
+}
 function printBulkPdfNow() { try {
   if (!bulkWallets.length) return say("Generate offline wallets first.", true);
   if (!$("bulkPdfAck").checked)
@@ -358,6 +402,12 @@ function printBulkPdfNow() { try {
   return true;
 } catch (e) { clearBulkPrintArea(); say(e.message, true); return false; } }
 $("printBulkPdf").onclick = () => { printBulkPdfNow(); };
+$("downloadBulkPdfFile").onclick = () => saveBulkPdfFile().catch(e => say(e.message, true));
+$("oneClickSavePdf").onclick = () => saveBulkPdfFile().catch(e => {
+  $("oneClickPdfHelp").textContent = e.message + " Wallets still here — do not close page.";
+  say(e.message, true);
+});
+$("oneClickPrintFallback").onclick = () => { printBulkPdfNow(); };
 function clearBulkSeedsNow(savedAck) {
   if (!bulkPdfPrintAttempted || !savedAck)
     return say("Print/save PDF first, check it is safe offline, then tick saved.", true);
@@ -417,8 +467,10 @@ $("oneClick86Pdf").onclick = async () => { try {
   $("bulkPdfAck").checked = true;
   if (!bulkWallets.length) await generateBulkWallets(86, 3);
   $("oneClickStatus").textContent =
-    "86 wallets generated locally ✅ Opening Print / Save PDF — own printer or Save to Files On My iPhone only, never cloud/email/share.";
-  if (printBulkPdfNow()) bulkRefresh();
+    "86 wallets generated locally ✅ Creating real PDF file — iPhone choose Save to Files → On My iPhone (not iCloud), never email/cloud/share.";
+  bulkRefresh();
+  await saveBulkPdfFile();
+  bulkRefresh();
 } catch (e) { refreshOneClickButton(); say(e.message, true); } };
 $("oneClickCopyPublic").onclick = async () => {
   try { await navigator.clipboard.writeText(publicAddressesText(bulkWallets));

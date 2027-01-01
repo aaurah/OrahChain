@@ -69,7 +69,7 @@ class TestOfflineWallet(unittest.TestCase):
                        "bulkPdfUnlockPassword", "unlockBulkPdf", "lockBulkPdf",
                        "does <b>not</b> encrypt the paper or PDF",
                        "paperPasswordHash", "paperPasswordMatches",
-                       "bulkPdfAck", 'id="printBulkPdf" disabled',
+                       "bulkPdfAck", 'id="printBulkPdf" class="secondary" disabled',
                        "offlineBulkPaperWalletsHtml", "window.print()",
                        "afterprint", "bulkPrintArea", "printing-bulk",
                        "page-break-after:always",
@@ -138,6 +138,47 @@ const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
         bulk_js = page.split("/* Single click:", 1)[1]
         self.assertNotIn("demoWalletsExcel(", bulk_js)
         self.assertNotIn("privateKey", bulk_js)
+
+    def test_actual_pdf_file_ios_save_flow(self):
+        page = offline_wallet_html()
+        for needle in ("offlineBulkPaperWalletsPdf", "saveBulkPdfFile",
+                       "application/pdf", "orahchain-86-paper-wallets-3-88-SECRET.pdf",
+                       "oneClickSavePdf", "Save PDF file (86 wallets)",
+                       "oneClickPrintFallback", "Print fallback",
+                       "downloadBulkPdfFile", "Save to Files → On My iPhone",
+                       "not iCloud", "Save cancelled", "do not close page",
+                       "PDF download blocked", "navigator.share",
+                       "canShare", "AbortError"):
+            self.assertIn(needle, page, needle)
+        script = f"""
+const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
+(async () => {{
+  const bulk = await w.generateOfflineBulkWallets();
+  const pdf = Buffer.from(w.offlineBulkPaperWalletsPdf(bulk)).toString("latin1");
+  let clearedRejected = false;
+  try {{ w.offlineBulkPaperWalletsPdf([{{...bulk[0], phrase: null}}]); }}
+  catch (e) {{ clearedRejected = /cannot make PDF/.test(e.message); }}
+  console.log(JSON.stringify({{
+    header: pdf.startsWith("%PDF-1.4"), eof: pdf.trimEnd().endsWith("%%EOF"),
+    count86: pdf.includes("/Count 86"),
+    pages: (pdf.match(/\/Type \/Page[^s]/g) || []).length,
+    labels: pdf.includes("Paper Wallet 3") && pdf.includes("Paper Wallet 88"),
+    addresses: bulk.every(x => pdf.includes(x.address)),
+    seeds: bulk.every(x => x.phrase.split(" ").every(word => pdf.includes(word))),
+    warnings: pdf.includes("anyone with this PDF can steal") &&
+      pdf.includes("DEMO/TESTNET ONLY"),
+    noPrivateKey: !pdf.includes("Private key"),
+    sizeOk: pdf.length > 50000, clearedRejected
+  }}));
+}})();"""
+        out = subprocess.run(["node", "-e", script], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout),
+                         {"header": True, "eof": True, "count86": True,
+                          "pages": 86, "labels": True, "addresses": True,
+                          "seeds": True, "warnings": True,
+                          "noPrivateKey": True, "sizeOk": True,
+                          "clearedRejected": True})
 
     def test_bulk_generation_and_public_exports_no_seeds(self):
         script = f"""

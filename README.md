@@ -33,7 +33,7 @@ deterministic seeds — never use for real funds).
 Offline bulk wallets: **https://chain.orahdex.site/wallet/offline** — save the
 page first, airplane mode ON, reopen saved page, then the top
 **⚡ Create 86 wallets + PDF** button (labels 3–88) needs only the offline +
-PDF-warning ticks: one click generates 86 locally and opens Print/Save PDF,
+PDF-warning ticks: one click generates 86 locally and creates a real PDF file to share/download (iPhone: Save to Files → On My iPhone; print fallback only),
 with public-addresses-only export after. Or generate **86 together**
 (default, labels from 3; 1–200), each seed revealed one at a time to write on
 paper/metal, tick saved, hide/clear — or **Print / Save PDF** paper
