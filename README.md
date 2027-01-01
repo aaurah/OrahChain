@@ -147,6 +147,15 @@ Mobile limits: phones thermal-throttle, OS kills background apps
 phone mode; Full belongs on plugged-in devices/PCs. Never market
 "earn while you sleep" profit promises.
 
+## CI / devnet (no workflow permission needed locally)
+`bash scripts/ci_local.sh` mirrors CI locally: 67 unit tests, genesis
+verify (demo + 88 mainnet-candidate public addresses), geth genesis
+conversion (88 allocs, exactly 6,300,000 ORAH, chainId 777001), syntax,
+CI template parse, secret scan — no network/secrets/spend. GitHub Actions
+templates + activation steps (workflow-permission blocker): `geth/ci/README.md`.
+Local 7-signer Clique devnet: `geth/devnet/README.md` (needs geth built
+from the fork on an operator machine; node1-only is not a 7-signer test).
+
 ## Phase 2 (started 2027-01-01)
 Production plan + prototype hardening: `PHASE2.md` - validator registry
 validation (>=7 independent, public data only), P2P gossip rules prototype,

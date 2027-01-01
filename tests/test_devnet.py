@@ -20,5 +20,23 @@ class Devnet(unittest.TestCase):
     def test_scripts_exist(self):
         for n in ["devnet_up.sh","devnet_down.sh","rpc_health.py","make_devnet_signers.py"]:
             self.assertTrue((ROOT/"geth/scripts"/n).exists(), n)
+    def test_alloc_devnet_matches_demo_and_candidate_is_separate(self):
+        demo = {r["address"].lower() for r in json.loads((ROOT/"genesis/genesis.json").read_text())["allocations"]}
+        alloc = {r["address"].lower() for r in json.loads((ROOT/"geth/config/alloc.devnet.json").read_text())["allocations"]}
+        cand_doc = json.loads((ROOT/"genesis/mainnet-candidate/genesis.json").read_text())
+        cand = {r["address"].lower() for r in cand_doc["allocations"]}
+        self.assertEqual(alloc, demo)
+        self.assertEqual(len(cand), 88)
+        self.assertFalse(cand & demo)
+        self.assertEqual(sum(r["amount_base_units"] for r in cand_doc["allocations"]), 630_000_000_000_000)
+    def test_local_ci_and_templates(self):
+        self.assertTrue((ROOT/"scripts/ci_local.sh").exists())
+        for n in ["orahchain-ci.yml", "orahchain-repo-ci.yml", "README.md"]:
+            self.assertTrue((ROOT/"geth/ci"/n).exists(), n)
+        up = (ROOT/"geth/scripts/devnet_up.sh").read_text()
+        self.assertNotIn("change-me", up)  # random local password, never known value
+        self.assertIn("ORAHCHAIN_DEVNET_ALLOC", up)
+        self.assertIn("alloc.devnet.json", (ROOT/"geth/ci/orahchain-ci.yml").read_text())
+        self.assertIn("ci_local.sh", (ROOT/"geth/ci/orahchain-repo-ci.yml").read_text())
 if __name__ == "__main__":
     unittest.main()

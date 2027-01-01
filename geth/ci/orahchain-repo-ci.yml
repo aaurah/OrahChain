@@ -1,0 +1,24 @@
+name: orahchain-repo-ci
+# Template for aaurah/OrahChain (Python prototype + genesis/devnet checks).
+# Not active until copied to .github/workflows/orahchain-repo-ci.yml by
+# someone with workflow permission (see README.md in this folder).
+# Testnet/candidate only: no mainnet, no secrets, no spend.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  local-ci-mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install YAML parser for template check
+        run: pip install pyyaml
+      - name: Run local CI mirror (tests, genesis 88, devnet conversion, secret scan)
+        run: bash scripts/ci_local.sh
