@@ -170,38 +170,21 @@ const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
         self.assertEqual(d["backCount"], 88); self.assertTrue(d["backFirst"])
         self.assertTrue(d["wrongPw"]); self.assertTrue(d["noPw"])
 
-    def test_many_ui_local_only_warnings(self):
+    def test_many_download_ui_removed(self):
         html = open(f"{ROOT}/wallet/index.html").read()
-        for needle in ("Create many demo wallets", 'value="88"', 'max="200"',
-                       "Generate demo wallets", "Reveal seed + private key",
-                       "Save encrypted backup to Files",
-                       "Save CSV addresses to Files (no keys)",
-                       "📊 Save Excel to Files (DEMO ONLY)",
-                       "Save backup to Files", "choose <b>Save to Files</b>",
-                       "Share icon", "saveTextFile",
-                       "orahchain-88-demo-wallets-PRIVATE.xls", "dlExcel",
-                       "generate 88 wallets + tick warning",
-                       "Password mandatory", "never reuse",
-                       "anyone", "planned testnet allocation",
-                       "not on-chain balance", "manyWarn"):
-            self.assertIn(needle, html)
-        self.assertNotIn("downloadText", html)
+        for gone in ("Create many demo wallets", "Generate demo wallets",
+                     "Save Excel to Files", "Save encrypted backup to Files",
+                     "Save CSV addresses to Files", 'id="manyCard"',
+                     'id="genMany"', 'id="dlExcel"'):
+            self.assertNotIn(gone, html)
 
-    def test_easy_excel_top_one_tap(self):
+    def test_easy_excel_download_ui_removed(self):
         html = open(f"{ROOT}/wallet/index.html").read()
-        # Super-easy section is at the TOP, before the 4-step wizard.
-        self.assertLess(html.index("easyExcelCard"), html.index("screen1"))
-        for needle in ("Easy Excel wallets", 'id="easyCount"', 'value="88"',
-                       'id="easyWarn"', 'id="easyExcelBtn" disabled',
-                       "Download Excel with coins + seed + keys (DEMO ONLY)",
-                       "generateManyDemoWallets(n)", "demoWalletsExcel(manyWallets)",
-                       "saveTextFile(", "Save to Files", "Share icon",
-                       "/wallet/wallet.js?v=paper-wallets-1",
-                       # advanced generator kept below
-                       "Create many demo wallets", "Generate demo wallets"):
-            self.assertIn(needle, html)
-        # warning tick gates the button
-        self.assertIn('$("easyExcelBtn").disabled = !$("easyWarn").checked', html)
+        for gone in ("Easy Excel wallets", 'id="easyExcelCard"',
+                     'id="easyCount"', 'id="easyExcelBtn"',
+                     "Download Excel with coins + seed + keys"):
+            self.assertNotIn(gone, html)
+        self.assertIn("/wallet/wallet.js?v=no-88-downloads-1", html)
         server = open(f"{ROOT}/orahchain/server.py").read()
         self.assertIn("urlparse(self.path).path", server)
         self.assertIn('"Cache-Control", "no-store"', server)
@@ -296,8 +279,7 @@ const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
 
     def test_view_coins_ui_top_local_only(self):
         html = open(f"{ROOT}/wallet/index.html").read()
-        # View-my-coins is the TOP card, before Easy Excel and the wizard.
-        self.assertLess(html.index("viewCoinsCard"), html.index("easyExcelCard"))
+        # View-my-coins remains, before the wizard.
         self.assertLess(html.index("viewCoinsCard"), html.index("screen1"))
         for needle in ("View my coins", 'id="viewSecret"', 'id="viewCoinsBtn"',
                        "Coins are <b>not inside the Excel file</b>",
@@ -365,31 +347,102 @@ const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
         self.assertTrue(d["ok"]); self.assertFalse(d["wrong"]); self.assertFalse(d["empty"])
         self.assertTrue(d["shortRejected"]); self.assertTrue(d["emptyRejected"])
 
-    def test_paper_ui_password_gate_print_local_only(self):
+    def test_paper_download_ui_removed(self):
+        html = open(f"{ROOT}/wallet/index.html").read()
+        for gone in ("Create paper wallets", 'id="paperCard"',
+                     'id="paperCount"', 'id="paperGen"',
+                     "Print / Save PDF paper wallets", "window.print()",
+                     'id="paperPrint"'):
+            self.assertNotIn(gone, html)
+        self.assertIn("/wallet/wallet.js?v=no-88-downloads-1", html)
+
+class TestNetworkLockPasskeyTop(unittest.TestCase):
+    def test_password_pin_hash_and_passkey_support(self):
+        script = f"""
+const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
+(async () => {{
+  const pw = await w.walletCredentialHash("correct horse battery");
+  const pin = await w.walletCredentialHash("123456");
+  let badPw = false, badPin = false, badPin2 = false;
+  try {{ w.validateWalletPassword("short"); }} catch (e) {{ badPw = true; }}
+  try {{ w.validateWalletPin("12a4"); }} catch (e) {{ badPin = true; }}
+  try {{ w.validateWalletPin("1234567"); }} catch (e) {{ badPin2 = true; }}
+  console.log(JSON.stringify({{
+    pwOk: await w.walletCredentialMatches("correct horse battery", pw),
+    pwWrong: await w.walletCredentialMatches("wrong password", pw),
+    pinOk: await w.walletCredentialMatches("123456", pin),
+    pinWrong: await w.walletCredentialMatches("000000", pin),
+    plainLeaked: JSON.stringify(pw).includes("correct horse") ||
+      JSON.stringify(pin).includes("123456"),
+    badPw, badPin, badPin2,
+    passkeyNode: w.passkeySupported(),
+    passkeyFake: w.passkeySupported({{ navigator: {{ credentials: {{
+      create() {{}}, get() {{}} }} }}, window: {{ PublicKeyCredential: function() {{}} }} }}),
+    passkeyMissing: w.passkeySupported({{ navigator: {{}}, window: {{}} }})
+  }}));
+}})();"""
+        out = subprocess.run(["node", "-e", script], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        d = json.loads(out.stdout)
+        self.assertTrue(d["pwOk"]); self.assertFalse(d["pwWrong"])
+        self.assertTrue(d["pinOk"]); self.assertFalse(d["pinWrong"])
+        self.assertFalse(d["plainLeaked"])
+        self.assertTrue(d["badPw"]); self.assertTrue(d["badPin"]); self.assertTrue(d["badPin2"])
+        self.assertFalse(d["passkeyNode"]); self.assertTrue(d["passkeyFake"])
+        self.assertFalse(d["passkeyMissing"])
+
+    def test_easy_top_network_seed_lock_passkey_ui(self):
         html = open(f"{ROOT}/wallet/index.html").read()
         js = open(f"{ROOT}/wallet/wallet.js").read()
-        for needle in ("Create paper wallets", 'id="paperCount"', 'value="88"',
-                       'id="paperPw"', 'id="paperPw2"', 'id="paperWarn"',
-                       'id="paperGen" disabled', "Generate paper wallets (locked)",
-                       'id="paperUnlockPw"', "Unlock reveal / print",
-                       "Wrong password", "no reveal, no print",
-                       "Print / Save PDF paper wallets", "window.print()",
-                       "Lock again (hide secrets)",
-                       "Clear paper wallets from this browser",
-                       "paperPasswordHash", "paperPasswordMatches",
-                       "paperWalletsHtml(paperWallets)",
-                       "never sent to a server or chat",
-                       "another user cannot just download/print",
-                       "Printer/computer can keep copies",
-                       "never reuse online-generated or Excel",
-                       "anyone who sees a page can steal",
-                       "@media print", "page-break-after:always",
-                       "/wallet/wallet.js?v=paper-wallets-1"):
+        # Network switch is top-right header, before wallet cards.
+        self.assertLess(html.index("network-switch"), html.index("easyTopCard"))
+        self.assertLess(html.index("easyTopCard"), html.index("viewCoinsCard"))
+        for needle in ("topbar", "network-switch", 'aria-label="Choose network"',
+                       'href="/explorer"', 'href="/genesis"'):
             self.assertIn(needle, html)
-        self.assertIn("paperPasswordHash", js)
-        self.assertIn("NOT encryption", js)
-        # Password/secrets never in any fetch body / JSON payload.
+        for needle in ("🧪 Testnet", "🔒 Mainnet", "not launched",
+                       "MAINNET NOT LAUNCHED — locked",
+                       "No original/mainnet coins yet, no mainnet send",
+                       "Send mainnet coins — locked",
+                       "Generate mainnet coins — locked",
+                       "paste a mainnet seed phrase/private key into this website",
+                       'id="topCreate"', 'id="topSeed"', 'id="topView"',
+                       'id="topRestore"', "View coins", "Restore this wallet",
+                       "Generate / get free 100 testnet coins",
+                       'id="topFriend"', "Send coins to friend",
+                       'id="lockPw"', "Create / change password",
+                       'id="lockPin"', "Set / change PIN",
+                       'id="passkeyEnable"', "Enable passkey login",
+                       'id="passkeyLogin"', "Login / unlock with passkey",
+                       "navigator.credentials.create",
+                       "navigator.credentials.get",
+                       "WebAuthn",
+                       "Passkey not supported in this browser",
+                       "use password or PIN",
+                       "cannot recover your seed phrase",
+                       "Only a salted hash stays in this browser",
+                       "never sent to a server/chat",
+                       "Create Wallet — testnet", "Import Wallet",
+                       "Import / restore this wallet",
+                       'id="mainnetCreate"', "Create Wallet — mainnet (local only)",
+                       'id="mainnetImportBtn"', "Import Wallet — mainnet watch-only",
+                       'id="mainnetSeedDisabled"', "Seed phrase import disabled on mainnet",
+                       "never paste mainnet seed into a website",
+                       "hardware/offline", "do not fund",
+                       'id="mainnetWatchAddr"', "watch-only",
+                       "/wallet/wallet.js?v=no-88-downloads-1"):
+            self.assertIn(needle, html)
+        for needle in ("validateWalletPassword", "validateWalletPin",
+                       "walletCredentialHash", "walletCredentialMatches",
+                       "passkeySupported", "PublicKeyCredential", "PBKDF2-SHA256-200000",
+                       "never stored in plain text"):
+            self.assertIn(needle, js)
+        # Mainnet selection hides testnet actions; lock gates send/get-free.
+        self.assertIn('$("testnetTop").classList.toggle("hidden", mainnet)', html)
+        self.assertIn('$("topSend").disabled = mainnet || !walletUnlocked', html)
+        self.assertIn('$("topGetFree").disabled = mainnet || !walletUnlocked', html)
+        # Secrets never in any fetch body / JSON payload.
         for line in html.splitlines():
             if "body:" in line or "JSON.stringify" in line:
-                for bad in ("paperpw", "paperunlockpw", "paperwallets", "phrase"):
+                for bad in ("topseed", "lockpw", "lockpin", "unlocksecret", "phrase"):
                     self.assertNotIn(bad, line.lower())
