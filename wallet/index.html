@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrahChain Wallet — Testnet</title>
+<style>
+*{box-sizing:border-box}html,body{overflow-x:hidden}body{font-family:system-ui,-apple-system,sans-serif;background:#000;color:#fff;width:100%;max-width:560px;margin:0 auto;padding:20px 16px 48px;font-size:19px;line-height:1.45;overflow-wrap:break-word}
+h1{font-size:32px;margin:8px 0 4px}h2{font-size:27px;margin:0 0 10px}.sub{color:#bbb;margin:0 0 16px}
+.banner{background:#2a1a00;border:1px solid #a60;color:#fc9;border-radius:14px;padding:12px 16px;font-weight:700}
+.progress{display:flex;gap:8px;margin:18px 0}.progress div{flex:1;height:10px;border-radius:99px;background:#333}.progress div.on{background:#0af}
+.card{background:#111;border:1px solid #333;border-radius:18px;padding:22px;margin:16px 0;width:100%;max-width:100%;min-width:0}
+.step{display:inline-block;background:#0af;color:#00131f;font-weight:800;border-radius:999px;padding:2px 14px;margin-bottom:10px}
+.balance{font-size:clamp(38px,12vw,56px);font-weight:800;line-height:1.1;margin:6px 0;overflow-wrap:anywhere;word-break:break-word}.balance small{font-size:22px;color:#0af}
+.label{color:#aaa;font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+.addr{word-break:break-all;color:#ddd;font-size:16px;margin:8px 0}
+button{display:block;width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere;background:#0af;color:#00131f;border:0;border-radius:14px;padding:19px;font-size:21px;font-weight:800;margin:12px 0;cursor:pointer}
+button:active{opacity:.8}button.secondary{background:#222;color:#fff;border:1px solid #555}
+button.small{width:auto;display:inline-block;padding:12px 18px;font-size:17px;margin:4px 4px 4px 0}
+button:disabled{opacity:.35;cursor:not-allowed}
+input,textarea{width:100%;max-width:100%;min-width:0;background:#1c1c1c;color:#fff;border:1px solid #555;border-radius:12px;padding:16px;font-size:19px;margin:8px 0}
+#status{font-size:19px;min-height:28px;color:#9fdc9f;font-weight:600}#status.err{color:#ff9a9a}
+.hidden{display:none}details{margin-top:28px;color:#bbb}summary{font-size:18px;padding:12px 0;cursor:pointer}
+.warn{color:#fc9;font-weight:700}.seed{background:#1c1400;border:2px solid #a60;border-radius:14px;padding:18px;font-size:24px;font-weight:700;line-height:1.9;word-spacing:.35em}
+.seed b{color:#0af}.check{display:flex;gap:12px;align-items:flex-start;font-size:19px;margin:14px 0}
+.check input{width:28px;height:28px;flex:0 0 auto;margin:2px 0}
+.tabs{display:flex;gap:10px}.tabs button{flex:1 1 0;min-width:0}.tabs button.active{background:#0af;color:#00131f}
+.both{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;width:100%;max-width:100%}
+.both .mini{background:#1a1a1a;border:1px solid #444;border-radius:14px;padding:14px;width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere}
+.mini .amt{font-size:clamp(28px,9vw,34px);font-weight:800;line-height:1.15;overflow-wrap:anywhere;word-break:break-word}
+.founder a{color:#0af;font-weight:700;text-decoration:none;font-size:20px}
+@media (max-width:600px){
+  body{padding:16px 12px 40px}
+  .card{padding:18px 16px}
+  .both{grid-template-columns:minmax(0,1fr)}
+  .both .mini{width:100%}
+  .mini .amt{font-size:clamp(30px,10vw,40px)}
+}
+.row88{border:1px solid #333;border-radius:14px;padding:14px;margin:10px 0;background:#161616}.row88 .addr{font-size:14px}
+#easyCount{font-size:48px;font-weight:800;text-align:center;padding:18px}
+#easyExcelBtn{font-size:24px;padding:24px 16px;line-height:1.3}
+#paperCount{font-size:48px;font-weight:800;text-align:center;padding:18px}
+#paperPrint{display:none}
+.paper-page{background:#fff;color:#000;border:3px solid #000;border-radius:16px;padding:28px;margin:0 0 24px;page-break-after:always;break-after:page}
+.paper-page h2{color:#000}.paper-warn{color:#900;font-weight:700}
+.paper-mono{font-family:ui-monospace,Menlo,monospace;word-break:break-all;font-size:17px}
+.paper-seed{font-size:24px;font-weight:700;line-height:2;word-spacing:.3em}
+@media print{
+  body{background:#fff;color:#000;max-width:none;padding:0}
+  body>*{display:none!important}
+  #paperPrint{display:block!important}
+  #paperPrint .paper-page{border:2px solid #000;margin:0}
+}
+</style></head><body>
+<h1>♾️ OrahChain Wallet</h1>
+<p class="sub">Easy wizard — 4 steps, like the video</p>
+<div class="banner">TESTNET ONLY — free demo coins, no real value. Seed phrases and private keys stay in this browser and are never sent to a server.</div>
+<div class="progress" id="progress"><div class="on"></div><div></div><div></div><div></div></div>
+<p id="status"></p>
+
+<!-- VIEW MY COINS: paste seed/private key OR open Excel, all local -->
+<div class="card" id="viewCoinsCard">
+  <h2>👀 View my coins</h2>
+  <p>Coins are <b>not inside the Excel file</b>. Excel only holds address + seed phrase + private key. Demo coins = planned <b>71,590.90909091 ORAH</b> each (testnet plan label). Spendable testnet coins = on-chain balance below — get free coins first if balance is 0.</p>
+  <p>Paste <b>one</b> wallet seed phrase (12 words) <b>OR</b> private key from your Excel:</p>
+  <textarea id="viewSecret" rows="3" placeholder="Paste 12-word seed phrase OR private key (demo only)" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+  <p class="warn">⚠️ DEMO/TESTNET ONLY. Never paste a real/mainnet seed phrase or private key into any website. Your paste stays in this browser — never sent to a server, never logged.</p>
+  <label class="check"><input type="checkbox" id="viewClear" checked>
+    <span>Clear the box after viewing (recommended).</span></label>
+  <button id="viewCoinsBtn">👀 View coins</button>
+  <div id="viewResult" class="hidden">
+    <div class="label">Wallet address — safe to share</div>
+    <div class="addr" id="viewAddr">—</div>
+    <div class="both">
+      <div class="mini"><div class="label">Demo planned (Excel)</div>
+        <div class="amt" id="viewPlanned">71,590.90909091</div><div>ORAH · testnet plan, not balance</div></div>
+      <div class="mini"><div class="label">On-chain testnet balance</div>
+        <div class="amt" id="viewBalance">—</div><div>ORAH · spendable now</div></div>
+    </div>
+    <button id="viewRestore">✅ Restore this wallet</button>
+    <button id="viewFaucet" class="secondary">🪙 Get free 100 testnet coins</button>
+    <button id="viewSend" class="secondary">➡️ Send coins from this wallet</button>
+  </div>
+  <hr>
+  <p><b>Or open your Excel/CSV file</b> to see all wallet addresses + balances:</p>
+  <input id="viewFile" type="file" accept=".xls,.csv,.html,.htm,.txt">
+  <p class="warn">⚠️ File is read only in this browser, never uploaded. Seed phrases/private keys inside the file stay on your phone. Demo/testnet file only — never open a real-money key file on a website.</p>
+  <div id="viewFileList"></div>
+</div>
+
+<!-- EASY EXCEL: type number, tick warning, one tap -->
+<div class="card" id="easyExcelCard">
+  <h2>📊 Easy Excel wallets</h2>
+  <p>Type how many wallets. Example: <b>88</b>. One tap makes them in this browser and saves Excel with demo coins + seed phrase + private key for every wallet.</p>
+  <div class="label">How many wallets? (1–200)</div>
+  <input id="easyCount" type="number" value="88" min="1" max="200" step="1" inputmode="numeric">
+  <p class="warn">⚠️ DEMO/TESTNET ONLY — never mainnet/real money. Demo coins = planned 71,590.90909091 ORAH each, not on-chain balance. Excel is plain text: anyone with this file can steal all wallets. Keep offline, never email/cloud/share.</p>
+  <label class="check"><input type="checkbox" id="easyWarn">
+    <span>I understand: demo/testnet only, never reuse for real money, never photo/share/send seed or private key to anyone.</span></label>
+  <button id="easyExcelBtn" disabled>📊 Download Excel with coins + seed + keys (DEMO ONLY)</button>
+  <p class="sub">📱 iPhone/iPad: after tapping, choose <b>Save to Files</b>. If a preview opens instead, tap the <b>Share icon</b> → <b>Save to Files</b>.</p>
+</div>
+
+<!-- PAPER WALLETS: generate locally, password gate, print/save PDF -->
+<div class="card" id="paperCard">
+  <h2>🖨️ Create paper wallets</h2>
+  <p>Type how many paper wallets. Example: <b>88</b>. Set <b>your own password</b> below - it stays in this browser, never sent to a server or chat. Password is needed again before reveal/print in this session, so another user cannot just download/print them.</p>
+  <div class="label">How many paper wallets? (1-200)</div>
+  <input id="paperCount" type="number" value="88" min="1" max="200" step="1" inputmode="numeric">
+  <input id="paperPw" type="password" placeholder="Set your password (at least 8 characters)" autocomplete="new-password">
+  <input id="paperPw2" type="password" placeholder="Type password again" autocomplete="new-password">
+  <p class="warn">DEMO/TESTNET ONLY - never mainnet/real money, never reuse online-generated or Excel seed phrases/private keys for original coins. Paper is plain text: anyone who sees a page can steal that wallet. Printer/computer can keep copies - print only on your own printer, keep pages offline, never photo/email/cloud/share. Password gate only locks this screen session; it does not encrypt the paper.</p>
+  <label class="check"><input type="checkbox" id="paperWarn">
+    <span>I understand: demo/testnet paper only, anyone seeing a page can steal, printer risk, never reuse for real money.</span></label>
+  <button id="paperGen" disabled>Generate paper wallets (locked)</button>
+  <div id="paperGate" class="hidden">
+    <p><b id="paperMade">Paper wallets made and locked</b></p>
+    <p>Enter your password to reveal/print. Wrong password = no reveal, no print.</p>
+    <input id="paperUnlockPw" type="password" placeholder="Enter your password" autocomplete="current-password">
+    <button id="paperUnlock">Unlock reveal / print</button>
+    <button id="paperClear" class="secondary">Clear paper wallets from this browser</button>
+  </div>
+  <div id="paperActions" class="hidden">
+    <p class="warn">Secrets are visible below now. Print/save PDF now, then tap Lock. On iPhone: Share, Print, or pinch-out print preview, Share, Save to Files.</p>
+    <button id="paperPrintBtn">Print / Save PDF paper wallets</button>
+    <button id="paperLock" class="secondary">Lock again (hide secrets)</button>
+  </div>
+</div>
+<div id="paperPrint"></div>
+
+<!-- STEP 1 -->
+<div class="card screen" id="screen1">
+  <span class="step">STEP 1 of 4</span><h2>Create my wallet</h2>
+  <p>One tap makes <b>My Wallet</b> + secret 12-word seed phrase.</p>
+  <button id="createMe">1️⃣ Create my wallet</button>
+</div>
+
+<!-- STEP 2 -->
+<div class="card screen hidden" id="screen2">
+  <span class="step">STEP 2 of 4</span><h2>Get free coins</h2>
+  <div class="label">My Wallet balance</div>
+  <div class="balance"><span id="bal2">0</span> <small>ORAH</small></div>
+  <div class="label">My address — safe to share</div><div class="addr" id="addr2">—</div>
+  <button id="faucet">2️⃣ 🪙 Get free 100 testnet coins</button>
+  <button id="next2" disabled>Next ➡️ Save my 12 words</button>
+</div>
+
+<!-- STEP 3 -->
+<div class="card screen hidden" id="screen3">
+  <span class="step">STEP 3 of 4</span><h2>Save my 12 words</h2>
+  <p class="warn">⚠️ This is your private key backup. Write 12 words on PAPER in order, keep offline safe.</p>
+  <p class="warn">Never photo, never screenshot, never send anyone — not even Aura.</p>
+  <div class="seed" id="seedMe">Tap show — one time only.</div>
+  <button id="showSeedMe" class="secondary">👀 Show my 12 words</button>
+  <label class="check"><input type="checkbox" id="savedMe">
+    <span>I wrote My Wallet 12 words on paper and kept it safe offline.</span></label>
+  <button id="next3" disabled>✅ Saved — Next ➡️ Send to friend</button>
+</div>
+
+<!-- STEP 4 -->
+<div class="card screen hidden" id="screen4">
+  <span class="step">STEP 4 of 4</span><h2>Send 1 coin to friend</h2>
+  <p>No friend wallet yet? Make one here. Friend Wallet gets its own 12 words — save them too.</p>
+  <div id="friendCreate">
+    <button id="createFriend">👥 Create Friend Wallet</button>
+    <p class="sub">Or paste a real friend address below instead.</p>
+  </div>
+  <div id="friendSeedBox" class="hidden">
+    <p class="warn">⚠️ Friend Wallet 12 words — write on PAPER, keep offline, never photo/share.</p>
+    <div class="seed" id="seedFriend">Tap show — one time only.</div>
+    <button id="showSeedFriend" class="secondary">👀 Show Friend Wallet 12 words</button>
+    <label class="check"><input type="checkbox" id="savedFriend">
+      <span>I wrote Friend Wallet 12 words on paper and kept it safe offline.</span></label>
+  </div>
+  <div class="label">Friend address</div>
+  <input id="to" placeholder="Friend address 0x… (auto-filled if you create Friend Wallet)" autocomplete="off">
+  <button id="demoFriend" class="secondary">🧪 Or use demo friend address</button>
+  <div class="label">Amount</div>
+  <input id="amount" value="1" inputmode="decimal" autocomplete="off">
+  <button id="send">4️⃣ ➡️ Send 1 coin My Wallet → Friend</button>
+  <div id="successBox" class="hidden">
+    <h2>✅ Sent!</h2>
+    <div class="both">
+      <div class="mini"><div class="label">My Wallet</div><div class="amt"><span id="balMeFinal">—</span></div><div>ORAH</div></div>
+      <div class="mini"><div class="label">Friend Wallet</div><div class="amt"><span id="balFriendFinal">—</span></div><div>ORAH</div></div>
+    </div>
+    <button id="goHome">🏠 Open my wallets</button>
+  </div>
+</div>
+
+<!-- HOME / multi-wallet -->
+<div class="card screen hidden" id="screenHome">
+  <h2>My wallets</h2>
+  <div class="tabs">
+    <button id="tabMe" class="secondary active">👤 My Wallet</button>
+    <button id="tabFriend" class="secondary">👥 Friend Wallet</button>
+  </div>
+  <div class="label" id="homeLabel">My Wallet balance</div>
+  <div class="balance"><span id="balHome">0</span> <small>ORAH</small></div>
+  <div class="label">Address — safe to share</div><div class="addr" id="addrHome">—</div>
+  <button class="small secondary" id="copyAddr">📋 Copy address</button>
+  <button class="small secondary" id="shareAddr">📤 Share address</button>
+  <button class="small secondary" id="refresh">↻ Refresh</button>
+  <button id="faucetHome">🪙 Get free 100 testnet coins</button>
+  <button id="sendAgain" class="secondary">➡️ Send 1 coin to other wallet</button>
+  <hr>
+  <p>Extra backup (optional): encrypted backup with password for selected wallet.</p>
+  <input id="pw" type="password" placeholder="Choose backup password" autocomplete="new-password">
+  <button id="export" class="secondary">🔐 Make encrypted backup</button>
+  <textarea id="backup" rows="4" readonly placeholder="Encrypted backup appears here"></textarea>
+  <button id="copyBackup" class="secondary">Copy encrypted backup</button>
+</div>
+
+<div class="card" id="manyCard">
+  <h2>Create many demo wallets</h2>
+  <p>Put <b>88</b> → tap Generate → 88 new demo wallets made <b>only in this browser</b>.</p>
+  <p class="warn">⚠️ DEMO / TESTNET ONLY. Never reuse these seed phrases or private keys for mainnet or real money. Keys are never sent to a server. Anyone who sees a seed/private key — or gets the encrypted file + password — can steal that wallet.</p>
+  <div class="label">How many wallets? (1–200)</div>
+  <input id="manyCount" type="number" value="88" min="1" max="200" step="1" inputmode="numeric">
+  <button id="genMany">🎲 Generate demo wallets</button>
+  <p class="sub">Demo coins column = planned testnet allocation 71,590.90909091 ORAH each. That is a plan label, not on-chain balance. Tap Check balance on a row for real testnet balance.</p>
+  <label class="check"><input type="checkbox" id="manyWarn">
+    <span>I understand: demo/testnet only, never reuse for real money, never photo/share/send seed or private key to anyone.</span></label>
+  <div id="manyList"></div>
+  <div id="manyDownloads" class="hidden">
+    <h2>Save backup to Files</h2>
+    <p class="sub">📱 iPhone/iPad: tap a save button below, then choose <b>Save to Files</b>. If a preview opens instead, tap the <b>Share icon</b> → <b>Save to Files</b>.</p>
+    <p class="warn">⚠️ Excel file below is PLAIN TEXT with every seed phrase + private key. DEMO/TESTNET ONLY — never mainnet/real money. Anyone with this Excel file can steal all wallets. Keep offline, never email/cloud/share. Encrypted backup is safer.</p>
+    <button id="dlExcel" disabled>📊 Save Excel to Files (DEMO ONLY)</button>
+    <p class="sub" id="excelHint">To enable Excel: generate 88 wallets + tick warning box above.</p>
+    <p class="warn">Encrypted backup contains every seed phrase + private key inside encryption. Password is mandatory. Keep file + password separate and offline. Anyone with both can steal all wallets.</p>
+    <input id="manyPw" type="password" placeholder="Choose strong backup password (mandatory)" autocomplete="new-password">
+    <button id="dlEncrypted">🔐 Save encrypted backup to Files</button>
+    <button id="dlCsv" class="secondary">📋 Save CSV addresses to Files (no keys)</button>
+  </div>
+</div>
+
+<div class="card founder">
+  <h2>88 Founder Wallets</h2>
+  <p>88 wallets · 6.3M ORAH locked · testnet demo only.</p>
+  <p class="warn">🔐 Private keys / seed phrases for these 88 wallets are NEVER shown here, in chat, or in GitHub. Anyone who sees a key can steal the coins. Only your own My Wallet / Friend Wallet 12 words are shown one time in your browser in Steps 3–4 — write on paper, never share.</p>
+  <p>Easy: <b>Create wallet → Generate/get free coins → Send to that address</b> (Friend Wallet, or tap “Send to this address” on any of the 88 below).</p>
+  <button id="load88" class="secondary">📋 Show 88 addresses</button>
+  <div id="list88"></div>
+</div>
+
+<details>
+  <summary>Settings / Advanced — restore wallet</summary>
+  <p>Restore into My Wallet. Only use for a wallet you already made.</p>
+  <textarea id="seedIn" rows="3" placeholder="Import seed phrase — type your 12 words" autocomplete="off"></textarea>
+  <button id="importSeed" class="secondary">Import seed phrase</button>
+  <input id="privin" type="password" placeholder="Import private key (64 hex chars)" autocomplete="off">
+  <button id="importpriv" class="secondary">Import private key</button>
+  <input id="pw2" type="password" placeholder="Encrypted backup password" autocomplete="off">
+  <textarea id="backupIn" rows="4" placeholder="Paste encrypted backup here"></textarea>
+  <button id="importbackup" class="secondary">Import encrypted backup</button>
+</details>
+
+<script src="/wallet/wallet.js?v=paper-wallets-1"></script>
+<script>
+const wallets = { me: null, friend: null }; // {priv, phrase|null, addr}
+let active = "me";
+const DEMO_FRIEND = "0x1111111111111111111111111111111111111111";
+const $ = id => document.getElementById(id);
+const rpc = () => location.origin.startsWith("http") ? location.origin : "http://127.0.0.1:8546";
+function say(msg, err) { const s = $("status"); s.textContent = msg; s.className = err ? "err" : ""; }
+function goStep(n) {
+  [1,2,3,4].forEach(i => $("screen"+i).classList.toggle("hidden", i !== n));
+  $("screenHome").classList.add("hidden");
+  [...$("progress").children].forEach((d,i) => d.className = i < n ? "on" : "");
+  window.scrollTo(0,0);
+}
+function goHome() {
+  [1,2,3,4].forEach(i => $("screen"+i).classList.add("hidden"));
+  $("screenHome").classList.remove("hidden");
+  [...$("progress").children].forEach(d => d.className = "on");
+  renderHome(); window.scrollTo(0,0);
+}
+async function balanceOf(addr) {
+  const r = await (await fetch(rpc() + "/balance/" + addr)).json(); return r;
+}
+async function makeWallet() {
+  const made = await createWalletWithSeed();
+  return { priv: made.priv, phrase: made.phrase, addr: await addressOf(made.priv) };
+}
+function showPhrase(el, phrase) {
+  el.innerHTML = phrase.split(" ").map((w,i)=>"<b>"+(i+1)+".</b> "+w).join(" &nbsp; ");
+}
+/* STEP 1 */
+$("createMe").onclick = async () => {
+  wallets.me = await makeWallet();
+  $("addr2").textContent = wallets.me.addr;
+  goStep(2); say("My Wallet created ✅ Step 2: get free coins.");
+};
+/* STEP 2 */
+async function faucetFor(w) {
+  const res = await fetch(rpc() + "/demo/transfer", { method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ from:"alice", to:w.addr, amount_orah:100 }) });
+  const r = await res.json().catch(()=>({}));
+  if (!res.ok) throw new Error(r.error && r.error.includes("rate")
+    ? "Wait 60 seconds, then tap again." : "Could not get coins. Try again.");
+  await new Promise(s=>setTimeout(s,800));
+  return balanceOf(w.addr);
+}
+$("faucet").onclick = async () => { try {
+  say("Getting free coins…");
+  const b = await faucetFor(wallets.me);
+  $("bal2").textContent = b.balance_orah;
+  $("next2").disabled = false;
+  say("100 free testnet ORAH added ✅ Tap Next.");
+} catch(e){ say(e.message, true); } };
+$("next2").onclick = () => { goStep(3); say("Step 3: save your 12 words on paper. This is mandatory."); };
+/* STEP 3 */
+$("showSeedMe").onclick = () => {
+  if (!wallets.me || !wallets.me.phrase) return say("Words already hidden.", true);
+  showPhrase($("seedMe"), wallets.me.phrase);
+  $("showSeedMe").classList.add("hidden");
+};
+$("savedMe").onchange = () => { $("next3").disabled = !$("savedMe").checked; };
+$("next3").onclick = () => {
+  if (wallets.me) wallets.me.phrase = null;
+  $("seedMe").textContent = "";
+  goStep(4); say("Words hidden ✅ Step 4: create Friend Wallet, save its words, send 1 coin.");
+};
+/* STEP 4 friend */
+$("createFriend").onclick = async () => {
+  wallets.friend = await makeWallet();
+  $("to").value = wallets.friend.addr;
+  $("friendSeedBox").classList.remove("hidden");
+  $("createFriend").disabled = true;
+  say("Friend Wallet created ✅ Show + save its 12 words on paper, tick saved, then send.");
+};
+$("showSeedFriend").onclick = () => {
+  if (!wallets.friend || !wallets.friend.phrase) return say("Words already hidden.", true);
+  showPhrase($("seedFriend"), wallets.friend.phrase);
+  $("showSeedFriend").classList.add("hidden");
+};
+$("demoFriend").onclick = () => { $("to").value = DEMO_FRIEND; $("amount").value = "1";
+  say("Demo friend address filled 🧪 Practice only — coins sent there cannot come back."); };
+async function sendCoin(fromW, toAddr, amountStr) {
+  const info = await balanceOf(fromW.addr);
+  const amount = parseOrah(amountStr);
+  if (amount <= 0n) throw new Error("Enter amount bigger than 0.");
+  if (amount > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("Amount too large.");
+  const tx = { sender: fromW.addr, to: toAddr, amount: Number(amount),
+    fee: 1000, nonce: info.nonce, data: {}, chain_id: CHAIN_ID };
+  tx.signature = await sign(fromW.priv, new TextEncoder().encode(canon(tx)));
+  const res = await fetch(rpc() + "/tx", { method:"POST",
+    headers:{ "Content-Type":"application/json" }, body: JSON.stringify(tx) });
+  const r = await res.json().catch(()=>({}));
+  if (!res.ok || r.error) throw new Error(r.error || "Send failed.");
+  await new Promise(s=>setTimeout(s,800));
+}
+$("send").onclick = async () => { try {
+  const to = $("to").value.trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(to)) throw new Error("Create Friend Wallet first, or paste friend address.");
+  if (wallets.friend && to.toLowerCase() === wallets.friend.addr.toLowerCase()
+      && !$("savedFriend").checked)
+    throw new Error("Mandatory: save Friend Wallet 12 words on paper and tick saved first.");
+  if (to.toLowerCase() === wallets.me.addr.toLowerCase())
+    throw new Error("That is My Wallet address. Send to Friend Wallet.");
+  say("Sending 1 coin…");
+  await sendCoin(wallets.me, to, $("amount").value);
+  if (wallets.friend) wallets.friend.phrase = null;
+  $("seedFriend").textContent = "";
+  const bMe = await balanceOf(wallets.me.addr);
+  $("balMeFinal").textContent = bMe.balance_orah;
+  if (wallets.friend && to.toLowerCase() === wallets.friend.addr.toLowerCase()) {
+    const bF = await balanceOf(wallets.friend.addr);
+    $("balFriendFinal").textContent = bF.balance_orah;
+  } else $("balFriendFinal").textContent = "sent ✓";
+  $("successBox").classList.remove("hidden");
+  say("✅ 1 coin sent My Wallet → Friend. Both balances above.");
+} catch(e){ say(e.message, true); } };
+$("goHome").onclick = goHome;
+/* HOME multi-wallet */
+async function renderHome() {
+  const w = wallets[active];
+  $("tabMe").classList.toggle("active", active==="me");
+  $("tabFriend").classList.toggle("active", active==="friend");
+  if (!w) { $("homeLabel").textContent = "No Friend Wallet yet — go back to Step 4";
+    $("balHome").textContent = "0"; $("addrHome").textContent = "—"; return; }
+  $("homeLabel").textContent = (active==="me" ? "My Wallet" : "Friend Wallet") + " balance";
+  $("addrHome").textContent = w.addr;
+  const b = await balanceOf(w.addr); $("balHome").textContent = b.balance_orah;
+}
+$("tabMe").onclick = () => { active="me"; renderHome(); };
+$("tabFriend").onclick = () => { active="friend"; renderHome(); };
+$("refresh").onclick = async () => { await renderHome(); say("Balance updated."); };
+async function copyText(text, ok) {
+  try { await navigator.clipboard.writeText(text); say(ok); }
+  catch(e){ say("Copy failed — long-press text to copy.", true); } }
+$("copyAddr").onclick = () => copyText($("addrHome").textContent, "Address copied ✅");
+$("shareAddr").onclick = async () => {
+  const text = "My OrahChain testnet address: " + $("addrHome").textContent;
+  if (navigator.share) { try { await navigator.share({text}); say("Address shared ✅"); return; } catch(e){} }
+  copyText(text, "Address copied ✅ Paste it to friend.");
+};
+$("faucetHome").onclick = async () => { try {
+  if (!wallets[active]) return say("Create this wallet first.", true);
+  say("Getting free coins…"); await faucetFor(wallets[active]);
+  await renderHome(); say("100 free testnet ORAH added ✅");
+} catch(e){ say(e.message, true); } };
+$("sendAgain").onclick = async () => { try {
+  const other = active==="me" ? "friend" : "me";
+  if (!wallets[active] || !wallets[other]) return say("Both wallets needed first.", true);
+  say("Sending 1 coin…");
+  await sendCoin(wallets[active], wallets[other].addr, "1");
+  await renderHome();
+  const bOther = await balanceOf(wallets[other].addr);
+  say("✅ Sent 1 coin. Other wallet balance: " + bOther.balance_orah + " ORAH");
+} catch(e){ say(e.message, true); } };
+$("export").onclick = async () => {
+  if (!wallets[active]) return say("Create this wallet first.", true);
+  if (!$("pw").value) return say("Choose backup password first.", true);
+  $("backup").value = await exportEncrypted(wallets[active].priv, $("pw").value);
+  say("Encrypted backup ready ✅ Save offline, never share.");
+};
+$("copyBackup").onclick = () => { if (!$("backup").value) return say("Make backup first.", true);
+  copyText($("backup").value, "Encrypted backup copied ✅"); };
+/* 88 founder addresses: public addresses only, never keys/seeds */
+$("load88").onclick = async () => { try {
+  say("Loading 88 addresses…");
+  const doc = await (await fetch(rpc() + "/genesis")).json();
+  const rows = doc.allocations || [];
+  $("list88").innerHTML = "";
+  for (const r of rows) {
+    const div = document.createElement("div"); div.className = "row88";
+    div.innerHTML = "<b>" + r.label + "</b><br>" + r.amount_orah +
+      " ORAH locked (testnet demo)<div class='addr'>" + r.address + "</div>" +
+      "<span class='bal88'>Balance: tap Check</span><br>";
+    const copy = document.createElement("button");
+    copy.className = "small secondary"; copy.textContent = "📋 Copy address";
+    copy.onclick = () => copyText(r.address, "Address copied ✅");
+    const check = document.createElement("button");
+    check.className = "small secondary"; check.textContent = "↻ Check balance";
+    check.onclick = async () => {
+      const b = await balanceOf(r.address);
+      div.querySelector(".bal88").textContent = "Balance: " + b.balance_orah + " ORAH (testnet)";
+    };
+    const send = document.createElement("button");
+    send.className = "small"; send.textContent = "➡️ Send to this address";
+    send.onclick = () => {
+      if (!wallets.me) return say("First Step 1: Create my wallet, Step 2: get free coins.", true);
+      $("to").value = r.address; $("amount").value = "1";
+      goStep(4);
+      say("Address filled ✅ " + r.label + " — tap Send 1 coin. Demo testnet coins only.");
+    };
+    div.append(copy, check, send);
+    $("list88").appendChild(div);
+  }
+  say(rows.length + " founder addresses shown ✅ Public addresses only — no keys/seeds shown.");
+} catch(e){ say("Could not load 88 addresses. Try again.", true); } };
+/* Create many demo wallets: local only, keys never leave browser */
+let manyWallets = [];
+function updateExcelButton() {
+  const ok = manyWallets.length === 88 && $("manyWarn").checked;
+  $("dlExcel").disabled = !ok;
+  $("excelHint").textContent = ok
+    ? "Excel ready ✅ Tap Save Excel to Files, then choose Save to Files. DEMO ONLY — anyone with file can steal."
+    : "To enable Excel: generate 88 wallets + tick warning box above." +
+      (manyWallets.length && manyWallets.length !== 88
+        ? " You generated " + manyWallets.length + " — generate 88 for Excel." : "");
+}
+$("manyWarn").onchange = updateExcelButton;
+function saySaved(result, doneMsg) {
+  if (result.method === "cancelled") return say(result.instruction, true);
+  if (result.method === "share")
+    return say(doneMsg + " If you chose Save to Files, check the Files app.");
+  return say(doneMsg + " " + result.instruction);
+}
+/* EASY EXCEL (top): type number -> tick warning -> one tap generate + save */
+$("easyWarn").onchange = () => { $("easyExcelBtn").disabled = !$("easyWarn").checked; };
+$("easyExcelBtn").onclick = async () => { try {
+  const n = Number($("easyCount").value);
+  if (!Number.isInteger(n) || n < 1 || n > 200)
+    return say("Type a whole number from 1 to 200. Example: 88", true);
+  if (!$("easyWarn").checked)
+    return say("Tick the warning box first, then tap Download Excel.", true);
+  $("easyExcelBtn").disabled = true;
+  say("Making " + n + " demo wallets in this browser…");
+  manyWallets = await generateManyDemoWallets(n);
+  $("manyCount").value = n;
+  $("manyDownloads").classList.remove("hidden");
+  updateExcelButton();
+  const result = await saveTextFile(
+    "orahchain-" + n + "-demo-wallets-PRIVATE.xls",
+    demoWalletsExcel(manyWallets), "application/vnd.ms-excel");
+  saySaved(result, "Excel with " + n + " wallets done ✅ DEMO ONLY. Anyone with file can steal — keep offline, never share.");
+} catch(e){ say(e.message, true); }
+  finally { $("easyExcelBtn").disabled = !$("easyWarn").checked; } };
+$("genMany").onclick = async () => { try {
+  const n = Number($("manyCount").value);
+  if (!Number.isInteger(n) || n < 1 || n > 200)
+    return say("Enter a whole number from 1 to 200. Example: 88", true);
+  say("Making " + n + " demo wallets in this browser…");
+  manyWallets = await generateManyDemoWallets(n);
+  $("manyList").innerHTML = "";
+  for (const w of manyWallets) {
+    const div = document.createElement("div"); div.className = "row88";
+    div.innerHTML = "<b>#" + w.index + "</b> · Demo planned: " +
+      w.demoAllocationOrah + " ORAH (testnet plan, not balance)" +
+      "<div class='addr'>" + w.address + "</div>" +
+      "<span class='balMany'>On-chain balance: tap Check</span>" +
+      "<div class='secretBox hidden'></div><br>";
+    const copy = document.createElement("button");
+    copy.className = "small secondary"; copy.textContent = "📋 Copy address";
+    copy.onclick = () => copyText(w.address, "Address copied ✅");
+    const check = document.createElement("button");
+    check.className = "small secondary"; check.textContent = "↻ Check balance";
+    check.onclick = async () => {
+      const b = await balanceOf(w.address);
+      div.querySelector(".balMany").textContent =
+        "On-chain balance: " + b.balance_orah + " ORAH (testnet)";
+    };
+    const reveal = document.createElement("button");
+    reveal.className = "small"; reveal.textContent = "👀 Reveal seed + private key";
+    const hide = document.createElement("button");
+    hide.className = "small secondary hidden"; hide.textContent = "🙈 Hide";
+    reveal.onclick = () => {
+      if (!$("manyWarn").checked)
+        return say("Tick the warning box first, then Reveal.", true);
+      const box = div.querySelector(".secretBox");
+      box.classList.remove("hidden");
+      box.innerHTML = "<p class='warn'>⚠️ Demo/testnet only. Never photo/share. Never reuse for real money.</p>" +
+        "<div class='label'>12-word seed phrase</div><div class='seed'></div>" +
+        "<div class='label'>Private key</div><div class='addr privText'></div>";
+      showPhrase(box.querySelector(".seed"), w.phrase);
+      box.querySelector(".privText").textContent = w.privateKey;
+      reveal.classList.add("hidden"); hide.classList.remove("hidden");
+    };
+    hide.onclick = () => {
+      const box = div.querySelector(".secretBox");
+      box.innerHTML = ""; box.classList.add("hidden");
+      hide.classList.add("hidden"); reveal.classList.remove("hidden");
+    };
+    div.append(copy, check, reveal, hide);
+    $("manyList").appendChild(div);
+  }
+  $("manyDownloads").classList.remove("hidden");
+  updateExcelButton();
+  say(manyWallets.length + " demo wallets made ✅ Tick warning, then tap 📊 Save Excel to Files, or set password + save encrypted backup.");
+} catch(e){ say(e.message, true); } };
+$("dlExcel").onclick = async () => { try {
+  if (manyWallets.length !== 88) return say("Generate 88 demo wallets first for Excel.", true);
+  if (!$("manyWarn").checked) return say("Tick warning box first, then Excel.", true);
+  const result = await saveTextFile("orahchain-88-demo-wallets-PRIVATE.xls",
+    demoWalletsExcel(manyWallets), "application/vnd.ms-excel");
+  saySaved(result, "Excel save sheet done ✅ DEMO ONLY. Anyone with file can steal — keep offline, never share.");
+} catch(e){ say(e.message, true); } };
+$("dlEncrypted").onclick = async () => { try {
+  if (!manyWallets.length) return say("Generate demo wallets first.", true);
+  if (!$("manyPw").value) return say("Password mandatory for encrypted backup.", true);
+  const text = await exportManyEncrypted(manyWallets, $("manyPw").value);
+  const result = await saveTextFile("orahchain-demo-wallets-encrypted-backup.json",
+    text, "application/json");
+  saySaved(result, "Encrypted backup save sheet done ✅ Keep file + password separate, offline.");
+} catch(e){ say(e.message, true); } };
+$("dlCsv").onclick = async () => { try {
+  if (!manyWallets.length) return say("Generate demo wallets first.", true);
+  const result = await saveTextFile("orahchain-demo-wallet-addresses.csv",
+    demoAddressesCsv(manyWallets), "text/csv");
+  saySaved(result, "CSV save sheet done ✅ Addresses only, no keys inside.");
+} catch(e){ say(e.message, true); } };
+/* VIEW MY COINS: secret derived locally, only address leaves browser */
+let viewedWallet = null;
+async function refreshViewed() {
+  const b = await balanceOf(viewedWallet.addr);
+  $("viewBalance").textContent = b.balance_orah;
+  return b;
+}
+$("viewCoinsBtn").onclick = async () => { try {
+  say("Checking wallet in this browser…");
+  const priv = await privateKeyFromInput($("viewSecret").value);
+  if ($("viewClear").checked) $("viewSecret").value = "";
+  viewedWallet = { priv, phrase: null, addr: await addressOf(priv) };
+  $("viewAddr").textContent = viewedWallet.addr;
+  $("viewPlanned").textContent = Number(DEMO_ALLOCATION_ORAH).toLocaleString("en-AU",
+    { minimumFractionDigits: 8, maximumFractionDigits: 8 });
+  $("viewResult").classList.remove("hidden");
+  const b = await refreshViewed();
+  say("✅ Wallet found. Demo planned 71,590.90909091 ORAH · on-chain balance " +
+    b.balance_orah + " ORAH." + (Number(b.balance_orah) > 0
+      ? " Tap Send coins, or Restore this wallet."
+      : " Balance 0 — tap Get free 100 testnet coins."));
+} catch(e){ say(e.message, true); } };
+$("viewRestore").onclick = async () => {
+  if (!viewedWallet) return say("View coins first.", true);
+  wallets.me = viewedWallet; active = "me"; goHome();
+  say("✅ Wallet restored as My Wallet. Balance above.");
+};
+$("viewFaucet").onclick = async () => { try {
+  if (!viewedWallet) return say("View coins first.", true);
+  say("Getting free coins…");
+  await faucetFor(viewedWallet);
+  const b = await refreshViewed();
+  say("100 free testnet ORAH added ✅ On-chain balance: " + b.balance_orah + " ORAH.");
+} catch(e){ say(e.message, true); } };
+$("viewSend").onclick = () => {
+  if (!viewedWallet) return say("View coins first.", true);
+  wallets.me = viewedWallet; active = "me";
+  $("addr2").textContent = viewedWallet.addr;
+  goStep(4);
+  say("This wallet is now My Wallet ✅ Create Friend Wallet (save its 12 words), then Send 1 coin.");
+};
+/* Open Excel/CSV locally: addresses only, file never uploaded */
+$("viewFile").onchange = async () => { try {
+  const file = $("viewFile").files[0];
+  if (!file) return;
+  say("Reading file in this browser…");
+  const addresses = parseWalletFileAddresses(await file.text());
+  $("viewFile").value = "";
+  if (!addresses.length)
+    return say("No wallet addresses found in that file. Use the Excel/CSV from this wallet.", true);
+  $("viewFileList").innerHTML = "";
+  say(addresses.length + " wallet addresses found ✅ Checking on-chain balances…");
+  let done = 0;
+  for (const addr of addresses) {
+    const div = document.createElement("div"); div.className = "row88";
+    div.innerHTML = "<b>#" + (done + 1) + "</b> · Demo planned: 71,590.90909091 ORAH" +
+      "<div class='addr'>" + addr + "</div>" +
+      "<span class='balFile'>On-chain balance: checking…</span><br>";
+    const copy = document.createElement("button");
+    copy.className = "small secondary"; copy.textContent = "📋 Copy address";
+    copy.onclick = () => copyText(addr, "Address copied ✅");
+    div.append(copy);
+    $("viewFileList").appendChild(div);
+    try {
+      const b = await balanceOf(addr);
+      div.querySelector(".balFile").textContent =
+        "On-chain balance: " + b.balance_orah + " ORAH (testnet)";
+    } catch(e) {
+      div.querySelector(".balFile").textContent = "On-chain balance: check failed, try again";
+    }
+    done++;
+  }
+  say("✅ " + addresses.length + " wallets shown. Demo planned 71,590.90909091 ORAH each; " +
+    "on-chain balance is spendable now. To use one wallet, paste its seed/private key above.");
+} catch(e){ say("Could not read that file. Try the Excel/CSV from this wallet.", true); } };
+
+/* PAPER WALLETS: local generation, password gate, print/save PDF.
+   Password + seeds/keys never leave this browser; only a salted hash of
+   the password is kept in memory for the same-session gate. */
+let paperWallets = [], paperGate = null;
+function updatePaperButton() {
+  $("paperGen").disabled = !($("paperWarn").checked &&
+    $("paperPw").value.length >= 8 && $("paperPw").value === $("paperPw2").value);
+}
+["paperWarn","paperPw","paperPw2"].forEach(id => {
+  $(id).addEventListener("input", updatePaperButton);
+  $(id).addEventListener("change", updatePaperButton);
+});
+function lockPaper(msg) {
+  $("paperPrint").innerHTML = "";
+  $("paperPrint").style.display = "none";
+  $("paperActions").classList.add("hidden");
+  $("paperUnlockPw").value = "";
+  if (paperWallets.length) $("paperGate").classList.remove("hidden");
+  if (msg) say(msg);
+}
+$("paperGen").onclick = async () => { try {
+  const n = Number($("paperCount").value);
+  if (!Number.isInteger(n) || n < 1 || n > 200)
+    return say("Type a whole number from 1 to 200. Example: 88", true);
+  if (!$("paperWarn").checked) return say("Tick the warning box first.", true);
+  if ($("paperPw").value.length < 8)
+    return say("Set a password of at least 8 characters.", true);
+  if ($("paperPw").value !== $("paperPw2").value)
+    return say("Passwords do not match. Type same password twice.", true);
+  $("paperGen").disabled = true;
+  say("Making " + n + " paper wallets in this browser...");
+  paperGate = await paperPasswordHash($("paperPw").value);
+  $("paperPw").value = ""; $("paperPw2").value = "";
+  paperWallets = await generateManyDemoWallets(n);
+  $("paperMade").textContent = paperWallets.length +
+    " paper wallets made and locked. DEMO/TESTNET ONLY.";
+  lockPaper(paperWallets.length + " paper wallets made. Locked. " +
+    "Enter your password below to reveal/print. Do not share password in chat.");
+  $("paperGate").scrollIntoView({ behavior: "smooth" });
+} catch(e){ say(e.message, true); }
+  finally { updatePaperButton(); } };
+$("paperUnlock").onclick = async () => { try {
+  if (!paperWallets.length || !paperGate)
+    return say("Generate paper wallets first.", true);
+  if (!(await paperPasswordMatches($("paperUnlockPw").value, paperGate))) {
+    $("paperUnlockPw").value = "";
+    return say("Wrong password - paper wallets stay locked. No reveal, no print.", true);
+  }
+  $("paperUnlockPw").value = "";
+  $("paperPrint").innerHTML = paperWalletsHtml(paperWallets);
+  $("paperPrint").style.display = "block";
+  $("paperGate").classList.add("hidden");
+  $("paperActions").classList.remove("hidden");
+  say("Unlocked. Secrets visible below - Print / Save PDF now, then tap Lock. " +
+    "Anyone seeing a page can steal that wallet.");
+  $("paperActions").scrollIntoView({ behavior: "smooth" });
+} catch(e){ say(e.message, true); } };
+$("paperPrintBtn").onclick = () => {
+  if (!$("paperPrint").innerHTML)
+    return say("Unlock with your password first, then print.", true);
+  say("Print sheet opening - choose printer, or Save as PDF / Save to Files. " +
+    "Keep pages offline, never share.");
+  window.print();
+};
+$("paperLock").onclick = () =>
+  lockPaper("Locked. Secrets hidden. Password needed again to reveal/print.");
+$("paperClear").onclick = () => {
+  paperWallets = []; paperGate = null;
+  $("paperPrint").innerHTML = ""; $("paperPrint").style.display = "none";
+  $("paperGate").classList.add("hidden");
+  $("paperActions").classList.add("hidden");
+  $("paperUnlockPw").value = "";
+  say("Paper wallets cleared from this browser. Printed pages still exist - keep them safe offline.");
+};
+/* Advanced restore -> My Wallet -> home */
+async function restored(priv) {
+  wallets.me = { priv, phrase:null, addr: await addressOf(priv) };
+  active = "me"; goHome(); say("Wallet restored ✅");
+}
+$("importSeed").onclick = async () => { try {
+  const priv = await privateKeyFromMnemonic($("seedIn").value);
+  $("seedIn").value = ""; await restored(priv);
+} catch(e){ say(e.message, true); } };
+$("importpriv").onclick = async () => {
+  const v = $("privin").value.trim().replace(/^0x/,"");
+  if (!/^[0-9a-fA-F]{64}$/.test(v)) return say("Private key format wrong.", true);
+  $("privin").value = ""; await restored(BigInt("0x"+v));
+};
+$("importbackup").onclick = async () => { try {
+  await restored(await importEncrypted($("backupIn").value, $("pw2").value));
+} catch(e){ say("Import failed: wrong password or backup.", true); } };
+</script></body></html>

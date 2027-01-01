@@ -1,0 +1,4 @@
+{
+  "_comment": "Replace with 88 PUBLIC addresses generated offline/hardware. NEVER put private keys/seeds here. Then: python3 scripts/build_genesis.py genesis/addresses.example.json",
+  "addresses": ["0x0000000000000000000000000000000000000001"]
+}

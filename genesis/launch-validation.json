@@ -1,0 +1,45 @@
+{
+  "status": "PHASE1_TESTNET_GENESIS_PREP",
+  "mainnet": false,
+  "original_coins": false,
+  "sale": false,
+  "checks": {
+    "network_testnet_demo": true,
+    "allocations_88": true,
+    "unique_addresses": true,
+    "address_format": true,
+    "total_base_units_exact": true,
+    "founder_30pct_of_21m": true,
+    "vesting_all": true,
+    "no_secret_fields": true
+  },
+  "all_checks_pass": true,
+  "genesis_sha256": "28e8053ce9f29221df87dcd51aed1479e9d003a5e11515b72abf560c2a9ed487",
+  "allocations": 88,
+  "founder_total_orah": 6300000,
+  "max_supply_orah": 21000000,
+  "per_wallet_orah_approx": 71590.90909091,
+  "chain_params": {
+    "chain_id": 777001,
+    "decimals": 8,
+    "initial_reward_orah": 50,
+    "halving_interval_blocks": 210000,
+    "target_block_ms_config_only": 400,
+    "finality": "BFT >=2/3 stake in prototype",
+    "validators_live_demo": 4
+  },
+  "proposed_allocation_percent": {
+    "founder_88": 30,
+    "treasury": 20,
+    "community_airdrop": 20,
+    "liquidity": 10,
+    "validators": 15,
+    "marketing": 5
+  },
+  "live": {
+    "wallet": "https://chain.orahdex.site/wallet",
+    "genesis": "https://chain.orahdex.site/genesis",
+    "health": "https://chain.orahdex.site/health",
+    "chain": "https://chain.orahdex.site/chain"
+  }
+}

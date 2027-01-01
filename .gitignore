@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.key
+*.pem
+.env
+*private*key*
+*seed*
+data/
