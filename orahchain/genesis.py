@@ -22,8 +22,8 @@ def split_allocation(addresses):
         raise ValueError(f"need exactly {FOUNDER_WALLETS} addresses, got {len(addresses)}")
     norm = [a.strip().lower() for a in addresses]
     for a in norm:
-        if not ADDR_RE.match(a):
-            raise ValueError(f"invalid public address: {a!r} (want 0x + 40 hex)")
+        if not ADDR_RE.match(a) or a == "0x" + "0" * 40:
+            raise ValueError(f"invalid public address: {a!r} (want non-zero 0x + 40 hex)")
     if len(set(norm)) != FOUNDER_WALLETS:
         raise ValueError("duplicate addresses not allowed")
     base, rem = divmod(FOUNDER_TOTAL, FOUNDER_WALLETS)
@@ -72,10 +72,15 @@ def genesis_checksum(doc):
 
 def genesis_document(addresses, network):
     rows = split_allocation(addresses)
+    warnings = {
+        "mainnet": "Mainnet genesis: public addresses only, keys held offline by founder",
+        "mainnet-candidate": ("MAINNET CANDIDATE ONLY - not a mainnet launch, "
+                              "no original coins allocated yet; public addresses only"),
+    }
     doc = {"network": network,
-            "warning": ("TESTNET DEMO - keys known/public, never mainnet, no real value"
-                        if network != "mainnet" else
-                        "Mainnet genesis: public addresses only, keys held offline by founder"),
+            "warning": warnings.get(
+                network,
+                "TESTNET DEMO - keys known/public, never mainnet, no real value"),
             "max_supply_orah": MAX_SUPPLY // COIN,
             "founder_wallets": FOUNDER_WALLETS,
             "founder_total_orah": FOUNDER_TOTAL_ORAH,

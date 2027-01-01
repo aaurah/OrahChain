@@ -1,0 +1,1073 @@
+{
+  "network": "mainnet-candidate",
+  "warning": "MAINNET CANDIDATE ONLY - not a mainnet launch, no original coins allocated yet; public addresses only",
+  "max_supply_orah": 21000000,
+  "founder_wallets": 88,
+  "founder_total_orah": 6300000,
+  "founder_percent": 30,
+  "vesting": {
+    "lock_years": 4,
+    "cliff_years": 1,
+    "schedule": "linear after cliff"
+  },
+  "allocations": [
+    {
+      "index": 1,
+      "label": "Founder/Treasury 01/88",
+      "address": "0x588843410fd057e9becf9d88a3565bad1a4b898d",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 2,
+      "label": "Founder/Treasury 02/88",
+      "address": "0x3a84823ef424eba470d78ceb346f31307da25f16",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 3,
+      "label": "Founder/Treasury 03/88",
+      "address": "0x0adb9b502892dc73a439e7ed44027a7a47a9415b",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 4,
+      "label": "Founder/Treasury 04/88",
+      "address": "0xae37860f878a096b8744315ecdeb01d5cfa89a10",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 5,
+      "label": "Founder/Treasury 05/88",
+      "address": "0x67e9885613ab8dd8a090850b4de9fb3f758dceca",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 6,
+      "label": "Founder/Treasury 06/88",
+      "address": "0x5a471257e88b23f02432107b3fd65803966f5826",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 7,
+      "label": "Founder/Treasury 07/88",
+      "address": "0x6023732e3682088d344abf8d036b70df40a76c4e",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 8,
+      "label": "Founder/Treasury 08/88",
+      "address": "0x0577ade84b769d0b52d2151d53e4dd233428694f",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 9,
+      "label": "Founder/Treasury 09/88",
+      "address": "0xe9ad476ce189e3713531459955fe993368e7f10f",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 10,
+      "label": "Founder/Treasury 10/88",
+      "address": "0x5674c24c98b7b5c1eed39aa5fa57805dd9620f24",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 11,
+      "label": "Founder/Treasury 11/88",
+      "address": "0xdad5fc7f32240778fa85270e4b260fc563ac81b3",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 12,
+      "label": "Founder/Treasury 12/88",
+      "address": "0x2344ce0831b7e49b37da9a00dd134e76daf78236",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 13,
+      "label": "Founder/Treasury 13/88",
+      "address": "0x0b02ae3ff8b95c6b1687e61d48b069295ee9c46e",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 14,
+      "label": "Founder/Treasury 14/88",
+      "address": "0x0adee3ea53e02315c8745f2f3eb16aaa0dcbe5fc",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 15,
+      "label": "Founder/Treasury 15/88",
+      "address": "0xe7e5b37e8a637c034c0b4d7dc455aadedf9ecf40",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 16,
+      "label": "Founder/Treasury 16/88",
+      "address": "0x62bdd8fb337e44481e15b284217b70aab73550b6",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 17,
+      "label": "Founder/Treasury 17/88",
+      "address": "0x06a4321621fffe027cc00907f774fcba8498e160",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 18,
+      "label": "Founder/Treasury 18/88",
+      "address": "0x427f0a0f7bc75b60a69aa07bda706320d9ac91a2",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 19,
+      "label": "Founder/Treasury 19/88",
+      "address": "0x62604297cf830bfb0c8017584ee85d44006c907a",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 20,
+      "label": "Founder/Treasury 20/88",
+      "address": "0xfebb015b9d9deb2507aff5875a51d48e71178ac6",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 21,
+      "label": "Founder/Treasury 21/88",
+      "address": "0x9e0cc92398279b6660528f01d1968b4ab671c480",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 22,
+      "label": "Founder/Treasury 22/88",
+      "address": "0x84dbfa3fcc937eeab59bcbabb57b4bed10c63142",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 23,
+      "label": "Founder/Treasury 23/88",
+      "address": "0x94da4ceca044d9e8fc68d24d3008951d9b115fd3",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 24,
+      "label": "Founder/Treasury 24/88",
+      "address": "0xa83fb1de57dc55891045a93bb4e3da51e0e2ed43",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 25,
+      "label": "Founder/Treasury 25/88",
+      "address": "0x04c875d88d24207b65eec6ab58d93c0583d89210",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 26,
+      "label": "Founder/Treasury 26/88",
+      "address": "0x7e26957b0f6380e2a3af063f3eeff2ca9576b5a3",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 27,
+      "label": "Founder/Treasury 27/88",
+      "address": "0x1655514f6c2c3dbdaa6b1094b512a650b28e87fa",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 28,
+      "label": "Founder/Treasury 28/88",
+      "address": "0x48e33105be44453694c777aa2a1b6fcbeb61ecd5",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 29,
+      "label": "Founder/Treasury 29/88",
+      "address": "0x0e68b385a2f9fabcea1500acc9102183a1d87281",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 30,
+      "label": "Founder/Treasury 30/88",
+      "address": "0x2e28f5f42715bee72b88f4e325eb9069828c69d7",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 31,
+      "label": "Founder/Treasury 31/88",
+      "address": "0xb1794de0dbe9d79e4cb8590e83da95aa48de6f6d",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 32,
+      "label": "Founder/Treasury 32/88",
+      "address": "0x6920c8537a32f7bc8fbe3bb026fbca1ef63e26a4",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 33,
+      "label": "Founder/Treasury 33/88",
+      "address": "0xd227aa9868436ac9755f4fd0835711157a081efc",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 34,
+      "label": "Founder/Treasury 34/88",
+      "address": "0x5a59ed138b5fa5adcc92f42c78070a5c9ac8e85d",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 35,
+      "label": "Founder/Treasury 35/88",
+      "address": "0x8de46e48afd4aac7edeb155ed26824d92679c7c3",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 36,
+      "label": "Founder/Treasury 36/88",
+      "address": "0x3cd63156c5fc69dd0c7579528c1e98f77ba809fd",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 37,
+      "label": "Founder/Treasury 37/88",
+      "address": "0x489e577ccc931526d55402606d263e8cddd714e5",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 38,
+      "label": "Founder/Treasury 38/88",
+      "address": "0x650f8d6170293823867dd0097ff3a869a20bf4ea",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 39,
+      "label": "Founder/Treasury 39/88",
+      "address": "0x31a83fd09356c1b20ef8673db88ca9d6fa9f3aca",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 40,
+      "label": "Founder/Treasury 40/88",
+      "address": "0x088cb59a20f61f0ae8ec2ab09e0382b36843de7c",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 41,
+      "label": "Founder/Treasury 41/88",
+      "address": "0x6f19941972cec7882b3c4d1c947d144d48859fa6",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 42,
+      "label": "Founder/Treasury 42/88",
+      "address": "0xe791daab5360e7ee529f1ced1bf84abde30a5a71",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 43,
+      "label": "Founder/Treasury 43/88",
+      "address": "0x60362ee5e94bdcb3d218b5a1e195da51f91b8dd6",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 44,
+      "label": "Founder/Treasury 44/88",
+      "address": "0xda0eda71106ab9ad148d8bc281e43c45b65f20be",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 45,
+      "label": "Founder/Treasury 45/88",
+      "address": "0x2de6318fc0cd2fd0ac2b3b00792bf46ee1ef8ee8",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 46,
+      "label": "Founder/Treasury 46/88",
+      "address": "0xbfab9339cc931b469d73c354546f3b6f32a442c3",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 47,
+      "label": "Founder/Treasury 47/88",
+      "address": "0xc6334177b6143d9274d069b1a8f1b4995cf8ae22",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 48,
+      "label": "Founder/Treasury 48/88",
+      "address": "0xe986eeaf617a8bef2dba0f5158e4ae16b2a6b794",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 49,
+      "label": "Founder/Treasury 49/88",
+      "address": "0x84dabb2ae9a63cea2fff59abd8b11008d1ae4397",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 50,
+      "label": "Founder/Treasury 50/88",
+      "address": "0x2f2a64fd4a5bff9014a29e147461ec04bf246850",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 51,
+      "label": "Founder/Treasury 51/88",
+      "address": "0xce478b1084d0c6d37f46706ae9dd114ea103562a",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 52,
+      "label": "Founder/Treasury 52/88",
+      "address": "0xd802600527834cedc3c4f710e9da278b08463b5b",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 53,
+      "label": "Founder/Treasury 53/88",
+      "address": "0x2961a2b0ff23cd007dda318108add761f8547f2b",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 54,
+      "label": "Founder/Treasury 54/88",
+      "address": "0x708961381c39ca7b91c59b14aaeb4b65bded20b3",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 55,
+      "label": "Founder/Treasury 55/88",
+      "address": "0x9a5fd5c5d8adfea2c80897cb04e3d2ee47d738c8",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 56,
+      "label": "Founder/Treasury 56/88",
+      "address": "0x53df1e12db6fcf748d286725555cdaf7e0d5d860",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 57,
+      "label": "Founder/Treasury 57/88",
+      "address": "0x23caa6a1e7a0937282845493386f091ce16697ac",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 58,
+      "label": "Founder/Treasury 58/88",
+      "address": "0xd9cbcbc8d4dc7cbd43365b51ef117139059dce8a",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 59,
+      "label": "Founder/Treasury 59/88",
+      "address": "0x5ab41acf03065454a6efbb38c86a2cdd3935f47d",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 60,
+      "label": "Founder/Treasury 60/88",
+      "address": "0x9bf415f331291a6eeb4f08a9e112f766f7fb29a2",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 61,
+      "label": "Founder/Treasury 61/88",
+      "address": "0xef9d939bb3e7c870f880ccb806f1a453ea6aecc7",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 62,
+      "label": "Founder/Treasury 62/88",
+      "address": "0x26931174e659e119e171718a2fa75cb32f5a2ecb",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 63,
+      "label": "Founder/Treasury 63/88",
+      "address": "0x5c38a8c5f219317f26f16fb8b0a13336f3c8fab3",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 64,
+      "label": "Founder/Treasury 64/88",
+      "address": "0x526641876c4a39eaf6964e36416d25fce1b40ae6",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 65,
+      "label": "Founder/Treasury 65/88",
+      "address": "0x41d9d5f2ac75c9efa103e0af3f0ca144d18e0199",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 66,
+      "label": "Founder/Treasury 66/88",
+      "address": "0x237d7ebfc31c38fd29419b12844cb1787589b436",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 67,
+      "label": "Founder/Treasury 67/88",
+      "address": "0xd4f0b858129d7676ceca59ad113ebaae491ce435",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 68,
+      "label": "Founder/Treasury 68/88",
+      "address": "0xbf29396e5d65c7f5a66be228ae0bf8ba1fe53ff4",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 69,
+      "label": "Founder/Treasury 69/88",
+      "address": "0x8fed6d74b1e84c700d3b1ddef17af9824e0ba445",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 70,
+      "label": "Founder/Treasury 70/88",
+      "address": "0xbd5d954c5d0d96ed2bf88d81ac8b00d3e7a81aff",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 71,
+      "label": "Founder/Treasury 71/88",
+      "address": "0x7b729a415a4b6466d9c54c0956492650140009d2",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 72,
+      "label": "Founder/Treasury 72/88",
+      "address": "0xfe83f7c4c41cfec19b0867449ee1c0b17410f376",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 73,
+      "label": "Founder/Treasury 73/88",
+      "address": "0x4675a3efe219ba166d3d7d6ae3e1f935f3ac2340",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 74,
+      "label": "Founder/Treasury 74/88",
+      "address": "0x3503b3e0c8d917ddfaa41250fcc356f2495efa7c",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 75,
+      "label": "Founder/Treasury 75/88",
+      "address": "0x0e62ef4c2e5f6ccf50c855ff96f4d5985ce09544",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 76,
+      "label": "Founder/Treasury 76/88",
+      "address": "0x44198bf0cec5d34130c93abadb3c29b05ca47c34",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 77,
+      "label": "Founder/Treasury 77/88",
+      "address": "0x3825b6b3efd38feb62b0142fc54e23cd6e11ae1a",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 78,
+      "label": "Founder/Treasury 78/88",
+      "address": "0x55512c70cdb1bf4eb350a507164c3f3a90523f29",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 79,
+      "label": "Founder/Treasury 79/88",
+      "address": "0x85a5b4c825dda061b79f70c871d931b38921405b",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 80,
+      "label": "Founder/Treasury 80/88",
+      "address": "0xc0b5554e68aa912c3350adf520972274088d3538",
+      "amount_base_units": 7159090909091,
+      "amount_orah": 71590.90909091,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 81,
+      "label": "Founder/Treasury 81/88",
+      "address": "0xc5ef7bd1a132ec426b5afafde5d95438da1d09c9",
+      "amount_base_units": 7159090909090,
+      "amount_orah": 71590.9090909,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 82,
+      "label": "Founder/Treasury 82/88",
+      "address": "0xd44fccca714bcaa1e143de88129156bedfacbd10",
+      "amount_base_units": 7159090909090,
+      "amount_orah": 71590.9090909,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 83,
+      "label": "Founder/Treasury 83/88",
+      "address": "0x280d56542f613222d3f565ccc55de5beb2e33a14",
+      "amount_base_units": 7159090909090,
+      "amount_orah": 71590.9090909,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 84,
+      "label": "Founder/Treasury 84/88",
+      "address": "0xb66e7b08fbb3b19c9e457f214239de5a3a543d3d",
+      "amount_base_units": 7159090909090,
+      "amount_orah": 71590.9090909,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 85,
+      "label": "Founder/Treasury 85/88",
+      "address": "0x437eeccca109a70fbe8b464caff9d6fe3e81586e",
+      "amount_base_units": 7159090909090,
+      "amount_orah": 71590.9090909,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 86,
+      "label": "Founder/Treasury 86/88",
+      "address": "0x7b686f1516191b87ba19be3096a967263399e701",
+      "amount_base_units": 7159090909090,
+      "amount_orah": 71590.9090909,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 87,
+      "label": "Founder/Treasury 87/88",
+      "address": "0xda0537bc44bcce1bd2b13b83e6d9d55d2c4a6c3a",
+      "amount_base_units": 7159090909090,
+      "amount_orah": 71590.9090909,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    },
+    {
+      "index": 88,
+      "label": "Founder/Treasury 88/88",
+      "address": "0x82944138b04ceb786063a0ea939f0b396c40eb2d",
+      "amount_base_units": 7159090909090,
+      "amount_orah": 71590.9090909,
+      "vesting": {
+        "lock_years": 4,
+        "cliff_years": 1,
+        "schedule": "linear after cliff"
+      }
+    }
+  ],
+  "total_base_units": 630000000000000,
+  "checksum_sha256": "a017f348a8a20ee58db968fb4bbc6ed2bc6828f4f6f5e2b10b1b2b0ada7da7c5"
+}

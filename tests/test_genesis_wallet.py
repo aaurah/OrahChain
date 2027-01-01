@@ -30,6 +30,13 @@ class TestGenesis88(unittest.TestCase):
         blob = json.dumps(doc).lower()
         self.assertNotIn("private", blob); self.assertNotIn("seed", blob)
 
+    def test_mainnet_candidate_labelled_not_launch(self):
+        doc = genesis_document(demo_addresses(), "mainnet-candidate")
+        self.assertIn("MAINNET CANDIDATE ONLY", doc["warning"])
+        self.assertIn("not a mainnet launch", doc["warning"])
+        zero = demo_addresses(); zero[0] = "0x" + "0" * 40
+        with self.assertRaises(ValueError): split_allocation(zero)
+
 class TestWebWallet(unittest.TestCase):
     def test_no_cdn_no_key_upload(self):
         html = open(f"{ROOT}/wallet/index.html").read()

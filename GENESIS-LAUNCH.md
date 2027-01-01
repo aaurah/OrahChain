@@ -70,7 +70,7 @@ Update 2027-01-01: live chain now loads the 88 demo Founder allocations at genes
 
 ### Mainnet NO-GO blockers (exact)
 1. Current 88 demo keys/Excel/paper seeds were generated online — never reuse for mainnet.
-2. Fresh mainnet public addresses: **2/88 supplied** 2027-01-01 in `genesis/mainnet-candidate-addresses.json` (public only, copied from phone pictures, seed hidden paper+metal; exact phone confirmation still required, lowercase = no EIP-55 checksum). **86 remaining.** Candidate list only — no allocation/mainnet launch.
+2. Fresh mainnet public addresses: **88/88 supplied** 2027-01-01 in `genesis/mainnet-candidate-addresses.json` (public only; wallets 1–2 copied from phone pictures, seed hidden paper+metal; wallets 3–88 from Parminder's uploaded public-address list, verified labels 3–88 sequential, format/unique/no seed or private-key text). Exact candidate allocation in `genesis/mainnet-candidate/genesis.json` + `circulation.csv`: **6,300,000 ORAH exactly** (8-decimal prototype base units 630,000,000,000,000; first 80 wallets 71,590.90909091, last 8 wallets 71,590.90909090). Addresses SHA-256 `a5c7859eab05920b25ed90b5124ff3e959f799ecaea96a6b1b3554743ed5737c`; genesis checksum `a017f348a8a20ee58db968fb4bbc6ed2bc6828f4f6f5e2b10b1b2b0ada7da7c5`. Candidate only — no mainnet launch/original coins yet. Still required: Parminder confirms wallets 1–2 character-for-character (lowercase = no EIP-55 checksum) and 3–88 labels match his offline PDF/paper, and confirms fresh-offline generation/safe seed storage (not independently verifiable from public list).
 3. Prototype is in-memory Python; no production P2P, persistence, or battle-tested client (geth/Cosmos/Substrate decision pending).
 4. No independent validators.
 5. No security audit / bug bounty.
