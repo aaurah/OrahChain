@@ -11,6 +11,8 @@ from urllib.parse import urlparse
 from .core import Chain, Tx, Wallet, COIN, MAX_SUPPLY, TARGET_BLOCK_MS
 from .genesis import demo_addresses, genesis_document, split_allocation
 from .node import NodeConfig, ContributionAccount
+from .rpc import handle_rpc
+from .validators import quorum
 from .store import load_into, save_chain
 
 STATE_PATH = os.environ.get(
@@ -125,12 +127,16 @@ def serve(host="127.0.0.1", port=8546):
             body = json.dumps(obj, indent=2).encode()
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body)
         def _html(self, text):
             body = text.encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body)
@@ -152,7 +158,7 @@ def serve(host="127.0.0.1", port=8546):
                         "endpoints": ["/explorer", "/api/explorer", "/api/address/<address>",
                                       "/api/tx/<hash>", "/chain", "/block/<height>",
                                       "/balance/<address>", "/wallet",
-                                      "/wallet/offline", "/genesis",
+                                      "/wallet/offline", "/genesis", "/validators", "POST /rpc",
                                       "POST /tx", "POST /demo/transfer"]})
                 if p == "/explorer":
                     return self._html(EXPLORER_HTML)
@@ -207,6 +213,7 @@ def serve(host="127.0.0.1", port=8546):
                     self.end_headers(); self.wfile.write(body); return
                 if p == "/genesis":
                     doc = genesis_document(demo_addresses(), "testnet-demo")
+                    doc["genesis_checksum_sha256"] = doc.pop("checksum_sha256")
                     doc["genesis_loaded"] = True
                     doc["persistent"] = True
                     for r in doc["allocations"]:
@@ -214,6 +221,15 @@ def serve(host="127.0.0.1", port=8546):
                     doc["founder_live_orah"] = sum(
                         r["live_balance_orah"] for r in doc["allocations"])
                     return self._json(doc)
+                if p == "/validators":
+                    rows = [{"operator": f"demo-validator-{i} (one operator, testnet)",
+                             "address": w.address, "stake_orah": stake}
+                            for i, (w, stake) in enumerate(chain.validators)]
+                    return self._json({"network": "testnet-demo",
+                        "warning": "Demo validators, one operator - NOT independent, not mainnet",
+                        "phase2_target": ">=7 independent operators, public registry, "
+                                         "hardware/KMS keys, slashing tested",
+                        "validators": rows, "quorum": quorum(rows)})
                 if p == "/node":
                     return self._json(contribution.status())
                 if p == "/chain":
@@ -236,6 +252,10 @@ def serve(host="127.0.0.1", port=8546):
                 if length > 65536: return self._json({"error": "body too large"}, 413)
                 data = json.loads(self.rfile.read(length) or b"{}")
                 with node.lock:
+                    if self.path == "/rpc":
+                        def _submit(tx):
+                            h = chain.submit(tx); node.persist(); return h
+                        return self._json(handle_rpc(chain, data, _submit))
                     if self.path == "/node/config":
                         if PUBLIC: return self._json({"error": "node config disabled on public testnet"}, 403)
                         cfg = NodeConfig(**{k: v for k, v in data.items()

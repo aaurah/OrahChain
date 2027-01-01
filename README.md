@@ -24,7 +24,7 @@ python3 -m orahchain.cli serve 8546    # RPC/explorer http://127.0.0.1:8546/
 python3 -m orahchain.cli bench         # local TPS benchmark
 python3 -m unittest discover -s tests -v
 ```
-RPC: `GET /` `/explorer` `/api/explorer` `/api/address/<address>` `/api/tx/<hash>` `/chain` `/block/<height>` `/balance/<address>` `/genesis`
+RPC: `GET /` `/explorer` `/api/explorer` `/api/address/<address>` `/api/tx/<hash>` `/chain` `/block/<height>` `/balance/<address>` `/genesis` `/validators`, `POST /rpc` (JSON-RPC 2.0 read methods + `orah_submitSignedTx`; prototype signing, not MetaMask-compatible yet - see PHASE2.md)
 `/wallet` (web wallet, below),
 `POST /tx` (signed tx JSON), `POST /demo/transfer`
 `{"from":"alice","to":"bob","amount_orah":5}` (testnet demo wallets only,
@@ -83,7 +83,8 @@ requires Parminder's own 88 **public** addresses generated offline/on
 hardware; only public addresses are ever shared — private keys/seeds are
 never generated, stored or committed by this project. Build from public
 addresses: `python3 scripts/build_genesis.py addresses.json` (validates
-exactly 88 unique addresses, exact split). Transparent and labelled —
+exactly 88 unique addresses, exact split, rejects secret-like fields,
+`--verify` re-derives amounts and checks checksum). Transparent and labelled —
 not hidden wallets.
 
 Rules: every allocation address public from genesis, no hidden mint
@@ -131,8 +132,16 @@ Mobile limits: phones thermal-throttle, OS kills background apps
 phone mode; Full belongs on plugged-in devices/PCs. Never market
 "earn while you sleep" profit promises.
 
+## Phase 2 (started 2027-01-01)
+Production plan + prototype hardening: `PHASE2.md` - validator registry
+validation (>=7 independent, public data only), P2P gossip rules prototype,
+persistence v2 (checksum + backup, fail-closed), genesis builder from
+public addresses only with publishable checksum + `--verify`, JSON-RPC 2.0
+compatibility layer. Production client recommendation: fork go-ethereum.
+Still testnet only; mainnet NO-GO blockers listed in PHASE2.md.
+
 ## Limits of this prototype
-- Single process, in-memory state, no networking/P2P, no persistence
+- Single process, persistent testnet state, gossip rules only (no real P2P transport)
 - Pure-Python ECDSA (slow signing; benchmark shows it)
 - Validators are local demo wallets; no slashing, no real BFT networking
 - Contract templates only, not EVM bytecode

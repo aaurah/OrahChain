@@ -6,8 +6,8 @@ NEVER put private keys/seeds in this repo. Mainnet genesis requires 88 public
 addresses generated offline/hardware by the founder; only public addresses
 are shared. Demo addresses are TESTNET DEMO only - keys known/public.
 """
-import re
-from .core import COIN, MAX_SUPPLY, Wallet
+import hashlib, json, re
+from .core import COIN, MAX_SUPPLY, Wallet, canon
 
 FOUNDER_WALLETS = 88
 FOUNDER_TOTAL_ORAH = 6_300_000            # 30% of 21M
@@ -42,9 +42,37 @@ def demo_addresses():
     return [Wallet.from_seed(f"founder-testnet-{i}").address
             for i in range(1, FOUNDER_WALLETS + 1)]
 
+SECRET_FIELD_RE = re.compile(
+    r"(private|seed|mnemonic|password|secret|keystore)", re.I)
+
+def extract_public_addresses(data):
+    """Accept [addr,...] or {addresses:[...]}. Reject any secret-like
+    field anywhere in the input: genesis input is public addresses only."""
+    def scan(obj):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if SECRET_FIELD_RE.search(str(k)):
+                    raise ValueError(
+                        f"secret-like field {k!r} forbidden: public addresses only")
+                scan(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                scan(v)
+    scan(data)
+    addrs = data["addresses"] if isinstance(data, dict) else data
+    if not isinstance(addrs, list) or not all(isinstance(a, str) for a in addrs):
+        raise ValueError("input must be a list of public address strings")
+    return addrs
+
+def genesis_checksum(doc):
+    """SHA-256 over canonical genesis content (checksum field excluded).
+    Publish this hash before launch so anyone can verify the exact file."""
+    body = {k: v for k, v in doc.items() if k != "checksum_sha256"}
+    return hashlib.sha256(canon(body)).hexdigest()
+
 def genesis_document(addresses, network):
     rows = split_allocation(addresses)
-    return {"network": network,
+    doc = {"network": network,
             "warning": ("TESTNET DEMO - keys known/public, never mainnet, no real value"
                         if network != "mainnet" else
                         "Mainnet genesis: public addresses only, keys held offline by founder"),
@@ -54,3 +82,21 @@ def genesis_document(addresses, network):
             "founder_percent": 30, "vesting": VESTING,
             "allocations": rows,
             "total_base_units": sum(r["amount_base_units"] for r in rows)}
+    doc["checksum_sha256"] = genesis_checksum(doc)
+    return doc
+
+def verify_genesis_document(doc):
+    """Re-derive allocations from addresses and check totals + checksum.
+    Returns (ok, reason). Never trusts amounts written in the file."""
+    try:
+        addrs = [r["address"] for r in doc["allocations"]]
+        expected = genesis_document(addrs, doc["network"])
+        if doc.get("checksum_sha256") != genesis_checksum(doc):
+            return False, "checksum mismatch: file changed after generation"
+        if doc["allocations"] != expected["allocations"]:
+            return False, "allocations do not match exact 88-way split"
+        if doc.get("total_base_units") != FOUNDER_TOTAL:
+            return False, "total is not exactly 6,300,000 ORAH"
+        return True, "ok"
+    except Exception as e:
+        return False, f"invalid genesis: {e}"

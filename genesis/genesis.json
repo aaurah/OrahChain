@@ -1068,5 +1068,6 @@
       }
     }
   ],
-  "total_base_units": 630000000000000
+  "total_base_units": 630000000000000,
+  "checksum_sha256": "fa2c74c3c8a44d5b3da408f3e1aa2cedd2742a3ee41fd860f76692bd44691898"
 }

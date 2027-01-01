@@ -14,7 +14,7 @@ Date checked: 2027-01-01 AEDT
 - Genesis SHA-256: `28e8053ce9f29221df87dcd51aed1479e9d003a5e11515b72abf560c2a9ed487`
 - No seed/private-key/password fields in genesis.json
 - Validation file: `genesis/launch-validation.json` in the OrahChain project
-- Tests: **32/32 pass**
+- Tests: 32/32 at Phase 1; Phase 2 adds tests/test_phase2.py (see PHASE2.md)
 
 ## Proposed total allocation (not final mainnet decision)
 | Bucket | % | ORAH |
@@ -77,8 +77,8 @@ Update 2027-01-01: live chain now loads the 88 demo Founder allocations at genes
 6. No AU legal advice; no coin sale/airdrop/listing approval.
 7. Name/ticker/trademark final check pending; $ORA is another project.
 8. Tokenomics/allocation/vesting not final; vesting not contract-enforced.
-9. GitHub repo `aaurah/OrahChain` not yet visible/accessible for push.
+9. ~~GitHub repo not visible~~ RESOLVED 2027-01-01: https://github.com/aaurah/OrahChain synced.
 10. Explorer, monitoring, incident/kill-switch, upgrade governance incomplete.
 
 ## Next step
-Next: independent testnet validators, public reset/faucet-abuse policy, GitHub push. Still testnet/demo only; mainnet NO-GO blockers above unchanged.
+Phase 2 started 2027-01-01 (PHASE2.md): validator registry, gossip rules, persistence v2, genesis checksum/verify, JSON-RPC. Next: Parminder confirms production client (geth fork recommended), independent testnet validators, public reset/faucet-abuse policy. Still testnet/demo only; mainnet NO-GO blockers above unchanged except GitHub.
