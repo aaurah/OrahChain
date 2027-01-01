@@ -39,7 +39,10 @@ assert len(cand) == 88 and not (cand & demo), "candidate overlaps demo or not 88
 print("alloc.devnet == demo genesis; candidate 88 unique, zero demo overlap OK")
 PY
 echo "== shell + python syntax =="
-for f in geth/scripts/devnet_up.sh geth/scripts/devnet_down.sh scripts/ci_local.sh; do
+python3 geth/scripts/validate_onboarding.py \
+  geth/validators/application.example.json --allow-example >/dev/null
+echo "validator onboarding template OK (placeholder rejected for real use)"
+for f in geth/scripts/devnet_up.sh geth/scripts/devnet_up_all.sh geth/scripts/devnet_down.sh scripts/ci_local.sh; do
   bash -n "$f"; echo "bash -n $f OK"
 done
 python3 -m compileall -q orahchain geth/scripts scripts tests
