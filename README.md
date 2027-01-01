@@ -30,20 +30,14 @@ RPC: `GET /` `/explorer` `/api/explorer` `/api/address/<address>` `/api/tx/<hash
 `{"from":"alice","to":"bob","amount_orah":5}` (testnet demo wallets only,
 deterministic seeds — never use for real funds).
 
-Offline bulk wallets: **https://chain.orahdex.site/wallet/offline** — save the
-page first, airplane mode ON, reopen saved page, then the top
-**⚡ Create 86 wallets + PDF** button (labels 3–88) needs only the offline +
-PDF-warning ticks: one click generates 86 locally and creates a real PDF file to share/download (iPhone: Save to Files → On My iPhone; print fallback only),
-with public-addresses-only export after. Or generate **86 together**
-(default, labels from 3; 1–200), each seed revealed one at a time to write on
-paper/metal, tick saved, hide/clear — or **Print / Save PDF** paper
-wallets (one page per wallet: public address + seed, optional in-session
-password gate that does not encrypt paper/PDF; anyone with paper/PDF/
-printer copy can steal every wallet, own printer/offline save only).
-Copy/download export is separate and **public addresses only** (CSV/text)
-for the genesis list. No seed/private-key Excel
-for mainnet/original coins — a seed Excel is demo/testnet only. The offline
-page makes no network calls (`connect-src 'none'`).
+Offline wallet: **https://chain.orahdex.site/wallet/offline** — save the
+page first, airplane mode ON, reopen saved page, then create or import
+**one wallet** locally (12 words + public address). Write the seed on
+paper/metal, share the **public address only**, never photo/share the
+seed. The bulk 86-wallet create/PDF option was removed after the 86
+wallets were created. No seed/private-key Excel for mainnet/original
+coins — a seed Excel is demo/testnet only. The offline page makes no
+network calls (`connect-src 'none'`).
 
 
 ## Explorer (WhatsOnChain-inspired layout, original Aura branding)
@@ -51,7 +45,7 @@ Homepage `/` and `/explorer`: search block height / transaction hash / 0x
 address, latest-block cards, **Testnet Summary** with live truthful stats
 (height, mempool, total txs, finality, issued/max supply, founder wallets;
 exchange rate shown as —, no price/hashrate/difficulty invented), latest
-blocks list, API section and FAQ. Menu drawer: APIs / Blocks / Tools /
+blocks list, API section and FAQ. Menu drawer: APIs / Blocks / Tag Stats / Tools /
 Settings / Search / Wallet / Top Wallets + Network selector (Testnet LIVE;
 Mainnet — not launched, selecting it stays on testnet). `/blocks` latest
 blocks, `/tools` wallet/offline/search/top-wallets/genesis + unit converter
@@ -60,6 +54,20 @@ blocks, `/tools` wallet/offline/search/top-wallets/genesis + unit converter
 APIs, plan tiers are **preview only — no payment, no card, no keys taken**,
 live testnet endpoints listed. `/signin`: **preview UI only — accounts not
 live, no email/password collected, no fake auth**; wallet is local/no-account.
+`/tag-stats` (API `/api/tag-stats`): original OrahChain Tag Stats with
+24H/1W/1M/3M/1Y/3Y/All ranges, Tx/Volume/Fees chart, category + tag donuts and
+leaderboard. Tags are truthful: one per **confirmed** tx, built-in
+Faucet/Wallet Transfer/Smart Contract from tx type; `app:…` tags declared in
+tx data are shown **unverified self-declared**; genesis allocations and
+mempool txs are excluded. **Tag My App is browser preview only** — not
+submitted, registered or verified, no account/payment.
+`/admin`: **private owner-only, read-only** stats/validators/faucet/alerts
+panel (no seeds/private keys, no chain-changing controls). It stays locked
+until the server environment contains
+`ORAHCHAIN_ADMIN_TOKEN_SHA256=<sha256-hash-of-a-long-random-token>`; keep the
+token in a password manager, never in chat/GitHub, never reuse a wallet
+seed/key. Login sets an 8-hour HttpOnly/Secure/SameSite=Strict session;
+unauthenticated requests see no stats.
 
 ## Web wallet (non-custodial, testnet only)
 Premium AMOLED UI: sticky glass header, hero balance/address/actions first,

@@ -142,6 +142,7 @@ def layout(title, body):
 <nav id=drawer>
 <a href=/api-docs>APIs <span class=badge>PREVIEW</span></a>
 <a href=/blocks>Blocks <span>›</span></a>
+<a href=/tag-stats>Tag Stats <span>›</span></a>
 <a href=/tools>Tools <span>›</span></a>
 <a href=/settings>Settings <span>ORAH ›</span></a>
 <a href=/explorer>Search <span>⌕</span></a>
@@ -156,7 +157,8 @@ def layout(title, body):
 <main class=wrap>{body}
 <p class=foot>∞ OrahChain testnet prototype · demo coins, no real value · mainnet not launched<br>
 <a href=/wallet>Wallet</a> · <a href=/explorer>Explorer</a> · <a href=/blocks>Blocks</a> ·
-<a href=/top-wallets>Top Wallets</a> · <a href=/api-docs>API Docs</a> · <a href=/health>Health</a></p>
+<a href=/tag-stats>Tag Stats</a> · <a href=/top-wallets>Top Wallets</a> ·
+<a href=/api-docs>API Docs</a> · <a href=/health>Health</a></p>
 </main><script>
 function netChange(s){{const m=document.getElementById('netMsg');
  if(s.value==='mainnet'){{m.textContent='Mainnet not launched yet — staying on Testnet. No original coins exist yet.';s.value='testnet';}}
@@ -225,7 +227,7 @@ def explorer_html(chain, founder_live_orah, founder_wallets=88):
 <div class=v>0.00001 <small>ORAH / tx</small></div></div>
 <div><div class=k>Mempool</div><div class=d>Waiting transactions right now</div>
 <div class=v>{len(chain.mempool):,} <small>tx</small></div>
-<p><a class="btn alt" href=/api-docs>APIs</a> <a class="btn alt" href=/health>Stats</a></p></div></div>
+<p><a class="btn alt" href=/api-docs>APIs</a> <a class="btn alt" href=/tag-stats>Tag Stats</a></p></div></div>
 <h2>Dive into the <span class=accent>Latest Blocks</span></h2>
 <p class=sub>Explore the details of the most recently produced blocks.</p>
 {_block_rows(chain, 10)}
@@ -259,8 +261,10 @@ function goSearch(e){{e.preventDefault();const q=document.getElementById('q').va
  if(/^0x[0-9a-fA-F]{{40}}$/.test(q))show('/api/address/'+q);
  else if(/^[0-9]+$/.test(q))show('/block/'+q);
  else if(/^[0-9a-fA-F]{{64}}$/.test(q))show('/api/tx/'+q);
+ else if(/^[a-zA-Z][a-zA-Z0-9._:-]{{1,59}}$/.test(q))
+  location.href='/tag-stats?range=all&tag='+encodeURIComponent(q.toLowerCase());
  else{{const o=document.getElementById('out');o.style.display='block';
-  o.textContent='Enter a block height, 0x address, or 64-character transaction hash.';}}
+  o.textContent='Enter a block height, 0x address, transaction hash, or tag.';}}
  return false;}}
 </script>"""
     return layout("Explore the OrahChain Blockchain (testnet)", body)
@@ -299,6 +303,7 @@ def api_docs_html():
 <div class=card><h3>Live testnet endpoints</h3>
 <pre>GET  /health                  chain height, supply, endpoints
 GET  /api/explorer            live summary + recent blocks
+GET  /api/tag-stats           confirmed tagged tx stats (?range=24h|1w|1m|3m|1y|3y|all)
 GET  /api/address/0x…         balance, nonce, transactions
 GET  /api/tx/&lt;hash&gt;           transaction lookup
 GET  /block/&lt;height&gt;          block by height
@@ -340,7 +345,7 @@ def tools_html():
 <p class=warn>TESTNET tools — demo coins only, mainnet not launched.</p>
 <div class=grid>
 <a class=card href=/wallet style="text-decoration:none;color:#fff"><h3>👛 Wallet</h3><p class=sub>Create/import, get free testnet coins, send to friend.</p></a>
-<a class=card href=/wallet/offline style="text-decoration:none;color:#fff"><h3>📴 Offline Wallet</h3><p class=sub>Airplane-mode seed/address creation, paper/PDF wallets.</p></a>
+<a class=card href=/wallet/offline style="text-decoration:none;color:#fff"><h3>📴 Offline Wallet</h3><p class=sub>Airplane-mode single wallet create/import.</p></a>
 <a class=card href=/explorer style="text-decoration:none;color:#fff"><h3>⌕ Search</h3><p class=sub>Block, transaction or address lookup.</p></a>
 <a class=card href=/top-wallets style="text-decoration:none;color:#fff"><h3>🏆 Top Wallets</h3><p class=sub>88 mainnet-candidate public addresses, planned coins.</p></a>
 <a class=card href=/genesis style="text-decoration:none;color:#fff"><h3>🌱 Genesis</h3><p class=sub>Testnet genesis allocations and live balances (JSON).</p></a>

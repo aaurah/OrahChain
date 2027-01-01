@@ -5,9 +5,10 @@ testnet balances plus faucet/validator demo allocations; state is saved
 atomically after every tx/block and reloaded on restart. TESTNET ONLY -
 demo keys known/public, no real value, never mainnet.
 """
-import csv, html, json, os, re, threading, time
+import csv, hashlib, hmac, html, json, os, re, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from http.cookies import SimpleCookie
+from urllib.parse import parse_qs, urlparse
 from .core import Chain, Tx, Wallet, COIN, MAX_SUPPLY, TARGET_BLOCK_MS
 from .genesis import demo_addresses, genesis_document, split_allocation
 from .node import NodeConfig, ContributionAccount
@@ -16,6 +17,8 @@ from .validators import quorum
 from .store import load_into, save_chain
 from .explorer_ui import (explorer_html, blocks_html, api_docs_html,
                           signin_html, tools_html, settings_html)
+from .tag_admin import (admin_html, admin_locked_html, tag_stats,
+                        tag_stats_html)
 
 STATE_PATH = os.environ.get(
     "ORAHCHAIN_STATE",
@@ -64,6 +67,40 @@ PUBLIC = os.environ.get("ORAHCHAIN_PUBLIC") == "1"
 FAUCET_MAX_ORAH = 100
 FAUCET_COOLDOWN_S = 60
 _faucet_seen = {}
+_admin_login_seen = {}
+ADMIN_COOKIE = "orahchain_admin"
+ADMIN_SESSION_S = 8 * 3600
+
+def _admin_token_hash():
+    value = os.environ.get("ORAHCHAIN_ADMIN_TOKEN_SHA256", "").strip().lower()
+    return value if re.fullmatch(r"[0-9a-f]{64}", value) else ""
+
+def _admin_session_value(expires, token_hash=None):
+    token_hash = token_hash or _admin_token_hash()
+    sig = hmac.new(token_hash.encode(), f"orahchain-admin:{expires}".encode(),
+                   hashlib.sha256).hexdigest()
+    return f"{expires}.{sig}"
+
+def _admin_authorized(headers):
+    """Owner-only read access: bearer token or signed HttpOnly session."""
+    token_hash = _admin_token_hash()
+    if not token_hash:
+        return False
+    auth = headers.get("Authorization", "")
+    if auth.startswith("Bearer "):
+        supplied = hashlib.sha256(auth[7:].encode()).hexdigest()
+        return hmac.compare_digest(supplied, token_hash)
+    try:
+        cookie = SimpleCookie(headers.get("Cookie", ""))
+        value = cookie[ADMIN_COOKIE].value
+        expires_text, sig = value.split(".", 1)
+        expires = int(expires_text)
+        if expires < time.time():
+            return False
+        expected = _admin_session_value(expires, token_hash).split(".", 1)[1]
+        return hmac.compare_digest(sig, expected)
+    except Exception:
+        return False
 
 EXPLORER_HTML = """<!doctype html><html><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
@@ -113,7 +150,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;opacity:.32;background-
 <div class=stats><div class=stat><b>88</b><span>Founder wallets</span></div><div class=stat><b>6.3M</b><span>ORAH planned</span></div><div class=stat><b>21M</b><span>Max supply design</span></div></div></section>
 <nav class=grid>
 <a class="btn primary" href=/wallet><span class=icon>👛</span><b>Wallet</b><small>Create or import, big balance, get free testnet coins, send to friend.</small></a>
-<a class=btn href=/wallet/offline><span class=icon>📴</span><b>Offline Wallet</b><small>Airplane-mode creation, paper/PDF wallets, public addresses only export.</small></a>
+<a class=btn href=/wallet/offline><span class=icon>📴</span><b>Offline Wallet</b><small>Airplane-mode single wallet create/import, public address only.</small></a>
 <a class=btn href=/explorer><span class=icon>🔍</span><b>Explorer</b><small>Search address, block height or transaction hash.</small></a>
 <a class=btn href=/top-wallets><span class=icon>🏆</span><b>Top Wallets (88)</b><small>Ranked public addresses and planned coins. Candidate only.</small></a>
 <a class=btn href=/genesis><span class=icon>🌱</span><b>Genesis 88</b><small>Testnet genesis allocations and live founder balances.</small></a>
@@ -198,33 +235,136 @@ def serve(host="127.0.0.1", port=8546):
         rows = split_allocation(demo_addresses())
         return rows, sum(chain.balance(r["address"]) for r in rows)
 
+    def admin_dashboard():
+        rows, live = founder_live()
+        tags = tag_stats(chain, wallets["alice"].address, "all")
+        faucet_row = next((r for r in tags["leaderboard"]
+                           if r["tag"] == "faucet"), {})
+        total_stake = sum(stake for _, stake in chain.validators) or 1
+        latest = chain.blocks[-1]
+        state = {"exists": bool(STATE_PATH and os.path.exists(STATE_PATH)),
+                 "size_bytes": 0, "updated": ""}
+        if state["exists"]:
+            info = os.stat(STATE_PATH)
+            state["size_bytes"] = info.st_size
+            state["updated"] = time.strftime(
+                "%Y-%m-%d %H:%M:%S", time.localtime(info.st_mtime))
+        faucet_balance = chain.balance(wallets["alice"].address) / COIN
+        alerts = [
+            ("warn2", "Mainnet not launched",
+             "Original coins do not exist yet. Validators, audit, legal, vesting/multisig and genesis ceremony still required."),
+            ("warn2", "Demo validators — one operator",
+             "The 4 testnet validators are not independent. Mainnet target is at least 7 independent operators."),
+        ]
+        if chain.mempool:
+            alerts.append(("info", "Mempool waiting",
+                           f"{len(chain.mempool)} transaction(s) waiting for the next block."))
+        else:
+            alerts.append(("good", "Mempool clear", "No transactions are waiting right now."))
+        if faucet_balance < 10_000:
+            alerts.append(("warn2", "Faucet balance low",
+                           f"Faucet source has {faucet_balance:,.0f} testnet ORAH left."))
+        else:
+            alerts.append(("good", "Faucet healthy",
+                           f"Faucet source has {faucet_balance:,.0f} testnet ORAH; max {FAUCET_MAX_ORAH} per claim, {FAUCET_COOLDOWN_S}s cooldown."))
+        if not state["exists"]:
+            alerts.append(("warn2", "Persistent state missing",
+                           "The testnet state file was not found. Check the Termux service before restarting."))
+        else:
+            alerts.append(("good", "Persistent state saved",
+                           f"State file is present ({state['size_bytes']:,} bytes)."))
+        return {
+            "stats": {"height": chain.height,
+                      "total_txs": sum(len(b.txs) for b in chain.blocks),
+                      "mempool": len(chain.mempool),
+                      "issued_orah": chain.total_issued / COIN,
+                      "founder_live_orah": live / COIN,
+                      "finalized": latest.finalized,
+                      "proposer": latest.proposer,
+                      "votes": len(latest.votes)},
+            "alerts": alerts,
+            "validators": [{"address": w.address, "stake": stake,
+                            "share": stake * 100 / total_stake}
+                           for w, stake in chain.validators],
+            "faucet": {"address": wallets["alice"].address,
+                       "balance_orah": faucet_balance,
+                       "tx_count": faucet_row.get("tx_count", 0),
+                       "volume_orah": faucet_row.get("volume_orah", 0.0),
+                       "max_orah": FAUCET_MAX_ORAH,
+                       "cooldown_s": FAUCET_COOLDOWN_S,
+                       "rate_limit_entries": len(_faucet_seen)},
+            "state": state, "public": PUBLIC,
+            "tag_total": tags["confirmed_txs_all_time"],
+        }
+
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
-        def _json(self, obj, code=200):
+        def _json(self, obj, code=200, extra=None):
             body = json.dumps(obj, indent=2).encode()
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
+            for k, v in (extra or {}).items(): self.send_header(k, v)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body)
-        def _html(self, text):
+        def _html(self, text, code=200, extra=None):
             body = text.encode()
-            self.send_response(200)
+            self.send_response(code)
             self.send_header("Content-Type", "text/html")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Cache-Control", "no-store")
+            for k, v in (extra or {}).items(): self.send_header(k, v)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body)
+        def _redirect(self, location, extra=None):
+            self.send_response(303)
+            self.send_header("Location", location)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Referrer-Policy", "no-referrer")
+            for k, v in (extra or {}).items(): self.send_header(k, v)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
         def do_GET(self):
-            p = urlparse(self.path).path.rstrip("/") or "/"
+            parsed = urlparse(self.path)
+            p = parsed.path.rstrip("/") or "/"
+            query = {k: v[0] for k, v in parse_qs(parsed.query).items()}
             with node.lock:
                 if p in ("/", "/explorer"):
                     rows, live = founder_live()
                     return self._html(explorer_html(chain, live / COIN, len(rows)))
                 if p == "/blocks":
                     return self._html(blocks_html(chain))
+                if p in ("/tag-stats", "/tags", "/stats/tags"):
+                    return self._html(tag_stats_html(
+                        chain, wallets["alice"].address,
+                        query.get("range", "24h"), query.get("category", "all"),
+                        query.get("metric", "tx"), query.get("tag", "")))
+                if p == "/api/tag-stats":
+                    return self._json(tag_stats(
+                        chain, wallets["alice"].address,
+                        query.get("range", "24h"), query.get("category", "all"),
+                        tag=query.get("tag", "")))
+                if p == "/admin":
+                    private = {"X-Robots-Tag": "noindex, nofollow",
+                               "Content-Security-Policy": "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"}
+                    if _admin_authorized(self.headers):
+                        return self._html(admin_html(admin_dashboard()),
+                                          extra=private)
+                    return self._html(
+                        admin_locked_html(bool(_admin_token_hash())),
+                        code=401 if _admin_token_hash() else 503,
+                        extra=private)
+                if p == "/api/admin":
+                    if not _admin_authorized(self.headers):
+                        return self._json({"error": "owner admin locked"}, 401,
+                                          {"X-Robots-Tag": "noindex, nofollow",
+                                           "Cache-Control": "no-store"})
+                    data = admin_dashboard()
+                    return self._json(data, extra={
+                        "X-Robots-Tag": "noindex, nofollow",
+                        "Cache-Control": "no-store"})
                 if p in ("/api-docs", "/apis", "/plans"):
                     return self._html(api_docs_html())
                 if p in ("/signin", "/sign-in", "/login"):
@@ -249,7 +389,8 @@ def serve(host="127.0.0.1", port=8546):
                                       "/api/tx/<hash>", "/chain", "/block/<height>",
                                       "/balance/<address>", "/wallet",
                                       "/wallet/offline", "/genesis", "/top-wallets", "/api/top-wallets", "/validators",
-                                      "/blocks", "/api-docs", "/signin", "/tools", "/settings", "POST /rpc",
+                                      "/blocks", "/tag-stats", "/api/tag-stats",
+                                      "/api-docs", "/signin", "/tools", "/settings", "POST /rpc",
                                       "POST /tx", "POST /demo/transfer"]})
                 if p == "/top-wallets":
                     return self._html(top_wallets_html())
@@ -343,23 +484,57 @@ def serve(host="127.0.0.1", port=8546):
             try:
                 length = int(self.headers.get("Content-Length", 0))
                 if length > 65536: return self._json({"error": "body too large"}, 413)
-                data = json.loads(self.rfile.read(length) or b"{}")
+                raw = self.rfile.read(length)
+                post_path = urlparse(self.path).path.rstrip("/") or "/"
+                if post_path in ("/admin/login", "/admin/logout"):
+                    private = {"X-Robots-Tag": "noindex, nofollow"}
+                    if post_path == "/admin/logout":
+                        return self._redirect("/admin", {**private,
+                            "Set-Cookie": f"{ADMIN_COOKIE}=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict"})
+                    token_hash = _admin_token_hash()
+                    if not token_hash:
+                        return self._html(admin_locked_html(False), code=503,
+                                          extra=private)
+                    ip = self.headers.get("CF-Connecting-IP") or self.client_address[0]
+                    now = time.time()
+                    attempts = [t for t in _admin_login_seen.get(ip, [])
+                                if now - t < 300]
+                    if len(attempts) >= 5:
+                        _admin_login_seen[ip] = attempts
+                        return self._html(admin_locked_html(
+                            True, "Too many tries. Wait 5 minutes, then try again."),
+                            code=429, extra=private)
+                    form = parse_qs(raw.decode("utf-8", "replace"))
+                    token = (form.get("token") or [""])[0]
+                    supplied = hashlib.sha256(token.encode()).hexdigest() \
+                        if 16 <= len(token) <= 512 else ""
+                    if not supplied or not hmac.compare_digest(supplied, token_hash):
+                        attempts.append(now); _admin_login_seen[ip] = attempts
+                        return self._html(admin_locked_html(
+                            True, "Wrong admin token. Nothing was unlocked."),
+                            code=401, extra=private)
+                    _admin_login_seen.pop(ip, None)
+                    expires = int(now) + ADMIN_SESSION_S
+                    cookie = _admin_session_value(expires, token_hash)
+                    return self._redirect("/admin", {**private,
+                        "Set-Cookie": f"{ADMIN_COOKIE}={cookie}; Path=/admin; Max-Age={ADMIN_SESSION_S}; HttpOnly; Secure; SameSite=Strict"})
+                data = json.loads(raw or b"{}")
                 with node.lock:
-                    if self.path == "/rpc":
+                    if post_path == "/rpc":
                         def _submit(tx):
                             h = chain.submit(tx); node.persist(); return h
                         return self._json(handle_rpc(chain, data, _submit))
-                    if self.path == "/node/config":
+                    if post_path == "/node/config":
                         if PUBLIC: return self._json({"error": "node config disabled on public testnet"}, 403)
                         cfg = NodeConfig(**{k: v for k, v in data.items()
                                             if k in NodeConfig.__dataclass_fields__})
                         contribution.config = cfg.validate()
                         return self._json(contribution.status())
-                    if self.path == "/tx":
+                    if post_path == "/tx":
                         tx = Tx(**data)
                         h = chain.submit(tx); node.persist()
                         return self._json({"tx": h})
-                    if self.path == "/demo/transfer":  # testnet faucet/demo only
+                    if post_path == "/demo/transfer":  # testnet faucet/demo only
                         amount_orah = float(data.get("amount_orah", 1))
                         if not (0 < amount_orah <= FAUCET_MAX_ORAH):
                             return self._json({"error": f"faucet amount must be >0 and <={FAUCET_MAX_ORAH} ORAH"}, 400)
