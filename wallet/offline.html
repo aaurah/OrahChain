@@ -17,6 +17,9 @@ button.secondary{background:#222;color:#fff;border:1px solid #555}button:disable
 .seed b{color:#0af}.check{display:flex;gap:12px;align-items:flex-start;font-size:19px;margin:16px 0}
 .check input{width:28px;height:28px;flex:0 0 auto;margin:2px 0}.hidden{display:none}
 #status{min-height:28px;color:#9fdc9f;font-weight:700}#status.err{color:#ff9a9a}ol{padding-left:24px}
+input[type=number]{width:100%;background:#000;color:#fff;border:2px solid #555;border-radius:14px;padding:16px;font-size:28px;font-weight:800;margin:6px 0 12px}
+.bulk-row{border:1px solid #333;border-radius:14px;padding:14px;margin:12px 0;background:#0a0a0a}
+.bulk-row.done{border-color:#2a7}.bulk-seed{margin-top:10px}
 </style></head><body>
 <h1>📴 OrahChain Offline Wallet</h1>
 <p class="sub">Create wallet through browser — no network calls.</p>
@@ -56,7 +59,26 @@ button.secondary{background:#222;color:#fff;border:1px solid #555}button:disable
 </div>
 
 <div class="card">
-  <h2>3. Next</h2>
+  <h2>3. Create many offline wallets together</h2>
+  <p>For the remaining founder wallets: number is <b>86</b> and labels start at <b>3</b> (wallets 1–2 already created). Generate only after airplane mode ON and reopening the saved page. Everything is generated locally in this browser — no network, no server upload.</p>
+  <div class="warn">⚠️ No seed Excel for mainnet/original coins. A seed/private-key Excel file is DEMO/TESTNET ONLY and anyone with it can steal every wallet. Here each seed is revealed one at a time: write it on paper/metal, tick saved, hide it. Export/copy gives <b>public addresses only</b>.</div>
+  <div class="label">How many wallets</div>
+  <input type="number" id="bulkCount" value="86" min="1" max="200" inputmode="numeric">
+  <div class="label">Start label number</div>
+  <input type="number" id="bulkStart" value="3" min="1" max="10000" inputmode="numeric">
+  <label class="check"><input type="checkbox" id="bulkOfflineAck">
+    <span>Airplane mode is ON, Wi-Fi/mobile data/Bluetooth are OFF, and I will write every seed on paper/metal. I will not photo, screenshot, email, cloud-save or share any seed.</span></label>
+  <button id="createBulk" disabled>➕ Generate offline wallets</button>
+  <p id="bulkProgress" class="sub"></p>
+  <div id="bulkList"></div>
+  <button id="copyBulkPublic" class="secondary" disabled>📋 Copy public addresses only</button>
+  <button id="downloadBulkCsv" class="secondary" disabled>⬇️ Download public addresses CSV only</button>
+  <button id="downloadBulkText" class="secondary" disabled>⬇️ Download public addresses text only</button>
+  <p class="sub">Copy/download unlock after every seed is written on paper/metal, ticked and hidden. Do not close this page before finishing — unrevealed seeds are only in this browser memory and will be lost.</p>
+</div>
+
+<div class="card">
+  <h2>4. Next</h2>
   <p>Share <b>public address only</b> for genesis/allocation. Keep paper seed offline. Test restore with demo/testnet first. Mainnet/original coins still need audit, legal, validators and genesis launch — this page alone does not create original coins or value.</p>
 </div>
 
@@ -67,6 +89,7 @@ button.secondary{background:#222;color:#fff;border:1px solid #555}button:disable
 "use strict";
 const $ = id => document.getElementById(id);
 let offlineWallet = null;
+let bulkWallets = [];
 function say(msg, err) { const s = $("status"); s.textContent = msg; s.className = err ? "err" : ""; }
 function netCheck() {
   const online = navigator.onLine;
@@ -78,7 +101,7 @@ function netCheck() {
 addEventListener("online", netCheck); addEventListener("offline", netCheck); netCheck();
 $("offlineAck").onchange = () => { $("createOffline").disabled = !$("offlineAck").checked; };
 $("downloadPage").onclick = async () => {
-  if (offlineWallet) return say("Seed already generated — download disabled so seed is not saved in the file. Clear seed first.", true);
+  if (offlineWallet || bulkWallets.some(w => w.phrase)) return say("Seed already generated — download disabled so seed is not saved in the file. Clear seed first.", true);
   const html = "<!doctype html>\n" + document.documentElement.outerHTML;
   const file = new File([html], "orahchain-offline-wallet.html", { type: "text/html" });
   if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
@@ -117,5 +140,99 @@ $("hideSeed").onclick = () => {
   $("hideSeed").disabled = true; $("paperSaved").checked = false;
   say("Seed hidden/cleared from screen ✅ Public address remains above. Keep paper offline, never share seed.");
 };
+
+/* Bulk offline: seeds stay in memory only, revealed one at a time.
+   Export/copy below uses publicAddressesCsv/Text — public addresses only,
+   never seed phrase or private key. No seed Excel is offered here. */
+function bulkDoneCount() { return bulkWallets.filter(w => w.paperSaved && !w.phrase).length; }
+function bulkRefresh() {
+  const done = bulkDoneCount(), total = bulkWallets.length;
+  $("bulkProgress").textContent = total
+    ? "Paper/metal saved + seed hidden: " + done + " / " + total +
+      (done === total ? " ✅ Now copy/download public addresses only." :
+       " — reveal each seed, write paper/metal, tick, hide.")
+    : "";
+  const ready = total > 0 && done === total;
+  $("copyBulkPublic").disabled = !ready;
+  $("downloadBulkCsv").disabled = !ready;
+  $("downloadBulkText").disabled = !ready;
+}
+$("bulkOfflineAck").onchange = () => {
+  $("createBulk").disabled = !$("bulkOfflineAck").checked || bulkWallets.length > 0;
+};
+$("createBulk").onclick = async () => { try {
+  if (!$("bulkOfflineAck").checked) return say("Tick offline/airplane mode first.", true);
+  if (bulkWallets.length) return say("Bulk wallets already generated — finish paper/metal first. Do not close page.", true);
+  $("createBulk").disabled = true;
+  say("Generating offline wallets locally…");
+  bulkWallets = await generateOfflineBulkWallets($("bulkCount").value, $("bulkStart").value);
+  $("downloadPage").disabled = true;
+  const list = $("bulkList"); list.textContent = "";
+  bulkWallets.forEach((w, i) => {
+    const row = document.createElement("div"); row.className = "bulk-row"; row.id = "bulkRow" + i;
+    const title = document.createElement("b");
+    title.textContent = "Wallet " + w.number + " — public address (safe to share)";
+    const addr = document.createElement("div"); addr.className = "addr"; addr.textContent = w.address;
+    const reveal = document.createElement("button"); reveal.className = "secondary";
+    reveal.textContent = "👁 Reveal seed for Wallet " + w.number + " (write paper/metal)";
+    const seed = document.createElement("div"); seed.className = "seed bulk-seed hidden";
+    const checkLabel = document.createElement("label"); checkLabel.className = "check hidden";
+    const tick = document.createElement("input"); tick.type = "checkbox";
+    const tickText = document.createElement("span");
+    tickText.textContent = "I wrote Wallet " + w.number + " 12 words on paper/metal and kept it safe offline.";
+    checkLabel.append(tick, tickText);
+    const hide = document.createElement("button"); hide.className = "hidden"; hide.disabled = true;
+    hide.textContent = "🙈 Hide Wallet " + w.number + " seed + clear from screen";
+    reveal.onclick = () => {
+      if (!w.phrase) return say("Wallet " + w.number + " seed already hidden/cleared.", true);
+      seed.innerHTML = w.phrase.split(" ")
+        .map((word, j) => "<b>" + (j + 1) + ".</b> " + word).join(" &nbsp; ");
+      seed.classList.remove("hidden"); checkLabel.classList.remove("hidden");
+      hide.classList.remove("hidden"); reveal.disabled = true;
+      say("Wallet " + w.number + " seed shown once — write paper/metal now, tick saved, then hide. Never photo/share.");
+    };
+    tick.onchange = () => { hide.disabled = !tick.checked; };
+    hide.onclick = () => {
+      if (!tick.checked) return say("Tick paper/metal saved first.", true);
+      w.phrase = null; w.paperSaved = true;
+      seed.textContent = ""; seed.classList.add("hidden");
+      checkLabel.classList.add("hidden"); hide.classList.add("hidden");
+      row.classList.add("done"); bulkRefresh();
+      say("Wallet " + w.number + " seed hidden/cleared ✅ " + bulkDoneCount() + " / " + bulkWallets.length + " done.");
+    };
+    row.append(title, addr, reveal, seed, checkLabel, hide);
+    list.appendChild(row);
+  });
+  bulkRefresh();
+  say(bulkWallets.length + " offline wallets generated locally ✅ Reveal one seed at a time, write paper/metal, tick, hide. Export is public addresses only — no seed Excel.");
+} catch (e) {
+  $("createBulk").disabled = !$("bulkOfflineAck").checked;
+  say(e.message, true);
+} };
+$("copyBulkPublic").onclick = async () => {
+  try { await navigator.clipboard.writeText(publicAddressesText(bulkWallets));
+    say("Public addresses copied ✅ No seeds/private keys included. Safe to send for genesis list."); }
+  catch (e) { say("Copy failed — download public addresses text/CSV instead. Never copy/share seeds.", true); }
+};
+async function downloadBulkPublic(kind) {
+  const isCsv = kind === "csv";
+  const text = isCsv ? publicAddressesCsv(bulkWallets) : publicAddressesText(bulkWallets);
+  const file = new File([text],
+    isCsv ? "orahchain-public-addresses.csv" : "orahchain-public-addresses.txt",
+    { type: isCsv ? "text/csv" : "text/plain" });
+  if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+    try { await navigator.share({ files: [file], title: "OrahChain public addresses only" });
+      say("Choose Save to Files. File has public addresses only — no seeds/private keys."); return; }
+    catch (e) { if (e && e.name === "AbortError") return say("Save cancelled. Tap download again.", true); }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: file.type }));
+  a.download = file.name; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  say("Public addresses downloaded ✅ No seeds/private keys in file.");
+}
+$("downloadBulkCsv").onclick = () => downloadBulkPublic("csv").catch(e => say(e.message, true));
+$("downloadBulkText").onclick = () => downloadBulkPublic("text").catch(e => say(e.message, true));
 </script>
 </body></html>

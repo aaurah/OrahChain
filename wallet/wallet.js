@@ -146,6 +146,49 @@ async function generateManyDemoWallets(count) {
   }
   return out;
 }
+/* ---- Offline bulk wallets: LOCAL ONLY, public-address export only ----
+   For the remaining founder wallets (default 86, labels from 3). Seeds are
+   generated in this browser, revealed one at a time for paper/metal, then
+   cleared. There is deliberately NO seed/private-key Excel or file export
+   here: a seed Excel is demo/testnet only and must never be used for
+   mainnet/original coins. Export below contains public addresses only. */
+async function generateOfflineBulkWallets(count = 86, startNumber = 3) {
+  const n = Number(count), start = Number(startNumber);
+  if (!Number.isInteger(n) || n < 1 || n > 200)
+    throw new Error("Enter a whole number from 1 to 200.");
+  if (!Number.isInteger(start) || start < 1 || start > 10000)
+    throw new Error("Start number must be a whole number from 1 to 10000.");
+  const out = [], seen = new Set();
+  while (out.length < n) {
+    const made = await createWalletWithSeed();
+    const address = await addressOf(made.priv);
+    if (seen.has(address)) continue;
+    seen.add(address);
+    out.push({ number: start + out.length, address, phrase: made.phrase,
+      paperSaved: false });
+  }
+  return out;
+}
+function publicAddressesCsv(wallets) {
+  if (!Array.isArray(wallets) || !wallets.length)
+    throw new Error("Generate offline wallets first.");
+  const rows = [["number", "public_address"]];
+  for (const w of wallets) {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(w.address || ""))
+      throw new Error("Bad public address in list.");
+    rows.push([w.number, w.address.toLowerCase()]);
+  }
+  return rows.map(r => r.join(",")).join("\n") + "\n";
+}
+function publicAddressesText(wallets) {
+  if (!Array.isArray(wallets) || !wallets.length)
+    throw new Error("Generate offline wallets first.");
+  return wallets.map(w => {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(w.address || ""))
+      throw new Error("Bad public address in list.");
+    return w.number + ". " + w.address.toLowerCase();
+  }).join("\n") + "\n";
+}
 function demoWalletsExcel(wallets) {
   if (!Array.isArray(wallets) || !wallets.length)
     throw new Error("Generate demo wallets first.");
@@ -270,6 +313,49 @@ function paperWalletsHtml(wallets) {
     "</section>").join("\n");
 }
 
+
+/* ---- Local wallet lock: password / PIN / passkey gate ----
+   Password and PIN are never stored in plain text and never sent to a
+   server. Only a salted PBKDF2 hash is kept in this browser. This is a
+   local screen lock only: it cannot recover a seed phrase, and anyone
+   with the seed phrase/private key still controls the wallet.
+   Passkey (WebAuthn) is also a local unlock gate in this browser; it is
+   not a server account and cannot recover coins or seed phrases. */
+function validateWalletPassword(password) {
+  if (!password || String(password).length < 8)
+    throw new Error("Create a password of at least 8 characters.");
+  return true;
+}
+function validateWalletPin(pin) {
+  if (!/^\d{4,6}$/.test(String(pin || "")))
+    throw new Error("Set a PIN of 4 to 6 numbers.");
+  return true;
+}
+async function walletCredentialHash(secret, saltHex) {
+  if (!secret) throw new Error("Enter password or PIN first.");
+  const salt = saltHex ? unhex(saltHex) : crypto.getRandomValues(new Uint8Array(16));
+  const base = await crypto.subtle.importKey("raw",
+    new TextEncoder().encode("orahchain-wallet-lock:" + String(secret)),
+    "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt, iterations: 200000, hash: "SHA-256" }, base, 256);
+  return { salt: hex(salt), hash: hex(new Uint8Array(bits)),
+    kdf: "PBKDF2-SHA256-200000" };
+}
+async function walletCredentialMatches(secret, stored) {
+  if (!secret || !stored || !stored.salt || !stored.hash) return false;
+  const check = await walletCredentialHash(secret, stored.salt);
+  return check.hash === stored.hash;
+}
+function passkeySupported(env) {
+  const nav = env && env.navigator !== undefined ? env.navigator
+    : (typeof navigator !== "undefined" ? navigator : null);
+  const win = env && env.window !== undefined ? env.window
+    : (typeof window !== "undefined" ? window : null);
+  return !!(nav && nav.credentials && nav.credentials.create &&
+    nav.credentials.get && win && win.PublicKeyCredential);
+}
+
 /* Save a locally-created text file. iPhone/iPad Safari often opens blob
    downloads as a preview with no obvious Save button, so prefer the native
    share sheet with a real File (user chooses "Save to Files"). Fall back to
@@ -331,6 +417,9 @@ if (typeof module !== "undefined") module.exports =
   { addressOf, sign, canon, parseOrah, exportEncrypted, importEncrypted, CHAIN_ID,
     BIP39_WORDS, entropyToMnemonic, mnemonicToEntropy, mnemonicToSeed,
     privateKeyFromMnemonic, createWalletWithSeed, DEMO_ALLOCATION_ORAH,
-    generateManyDemoWallets, demoWalletsExcel, demoAddressesCsv, exportManyEncrypted,
+    generateManyDemoWallets, generateOfflineBulkWallets, publicAddressesCsv,
+    publicAddressesText, demoWalletsExcel, demoAddressesCsv, exportManyEncrypted,
     importManyEncrypted, saveTextFile, privateKeyFromInput, parseWalletFileAddresses,
-    paperPasswordHash, paperPasswordMatches, paperWalletsHtml };
+    paperPasswordHash, paperPasswordMatches, paperWalletsHtml,
+    validateWalletPassword, validateWalletPin, walletCredentialHash,
+    walletCredentialMatches, passkeySupported };

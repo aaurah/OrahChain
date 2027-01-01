@@ -30,6 +30,14 @@ RPC: `GET /` `/explorer` `/api/explorer` `/api/address/<address>` `/api/tx/<hash
 `{"from":"alice","to":"bob","amount_orah":5}` (testnet demo wallets only,
 deterministic seeds — never use for real funds).
 
+Offline bulk wallets: **https://chain.orahdex.site/wallet/offline** — save the
+page first, airplane mode ON, reopen saved page, generate **86 together**
+(default, labels from 3; 1–200), each seed revealed one at a time to write on
+paper/metal, tick saved, hide/clear. Copy/download export is **public
+addresses only** (CSV/text) for the genesis list. No seed/private-key Excel
+for mainnet/original coins — a seed Excel is demo/testnet only. The offline
+page makes no network calls (`connect-src 'none'`).
+
 ## Web wallet (non-custodial, testnet only)
 Public testnet: **https://chain.orahdex.site/wallet** (Termux supervised service `orahchain`, Cloudflare Tunnel; **persistent testnet** — genesis loads the 88 demo Founder balances as spendable testnet coins and state survives restart via atomic `data/state.json`, override with `ORAHCHAIN_STATE`; explorer at https://chain.orahdex.site/explorer). Locally run the server, open **http://127.0.0.1:8546/wallet** — or open
 `wallet/index.html` directly. Easy 4 steps like the explainer video:
