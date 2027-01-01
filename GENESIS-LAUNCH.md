@@ -70,7 +70,7 @@ Update 2027-01-01: live chain now loads the 88 demo Founder allocations at genes
 
 ### Mainnet NO-GO blockers (exact)
 1. Current 88 demo keys/Excel/paper seeds were generated online — never reuse for mainnet.
-2. Fresh mainnet public addresses from offline/hardware wallets not yet supplied.
+2. Fresh mainnet public addresses: **2/88 supplied** 2027-01-01 in `genesis/mainnet-candidate-addresses.json` (public only, copied from phone pictures, seed hidden paper+metal; exact phone confirmation still required, lowercase = no EIP-55 checksum). **86 remaining.** Candidate list only — no allocation/mainnet launch.
 3. Prototype is in-memory Python; no production P2P, persistence, or battle-tested client (geth/Cosmos/Substrate decision pending).
 4. No independent validators.
 5. No security audit / bug bounty.
