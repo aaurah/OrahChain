@@ -14,6 +14,8 @@ from .node import NodeConfig, ContributionAccount
 from .rpc import handle_rpc
 from .validators import quorum
 from .store import load_into, save_chain
+from .explorer_ui import (explorer_html, blocks_html, api_docs_html,
+                          signin_html, tools_html, settings_html)
 
 STATE_PATH = os.environ.get(
     "ORAHCHAIN_STATE",
@@ -218,8 +220,19 @@ def serve(host="127.0.0.1", port=8546):
         def do_GET(self):
             p = urlparse(self.path).path.rstrip("/") or "/"
             with node.lock:
-                if p == "/":
-                    return self._html(HOME_HTML)
+                if p in ("/", "/explorer"):
+                    rows, live = founder_live()
+                    return self._html(explorer_html(chain, live / COIN, len(rows)))
+                if p == "/blocks":
+                    return self._html(blocks_html(chain))
+                if p in ("/api-docs", "/apis", "/plans"):
+                    return self._html(api_docs_html())
+                if p in ("/signin", "/sign-in", "/login"):
+                    return self._html(signin_html())
+                if p == "/tools":
+                    return self._html(tools_html())
+                if p == "/settings":
+                    return self._html(settings_html())
                 if p == "/health":
                     rows, live = founder_live()
                     return self._json({"chain": "OrahChain testnet prototype",
@@ -235,10 +248,9 @@ def serve(host="127.0.0.1", port=8546):
                         "endpoints": ["/explorer", "/api/explorer", "/api/address/<address>",
                                       "/api/tx/<hash>", "/chain", "/block/<height>",
                                       "/balance/<address>", "/wallet",
-                                      "/wallet/offline", "/genesis", "/top-wallets", "/api/top-wallets", "/validators", "POST /rpc",
+                                      "/wallet/offline", "/genesis", "/top-wallets", "/api/top-wallets", "/validators",
+                                      "/blocks", "/api-docs", "/signin", "/tools", "/settings", "POST /rpc",
                                       "POST /tx", "POST /demo/transfer"]})
-                if p == "/explorer":
-                    return self._html(EXPLORER_HTML)
                 if p == "/top-wallets":
                     return self._html(top_wallets_html())
                 if p == "/api/top-wallets":

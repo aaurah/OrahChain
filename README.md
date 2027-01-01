@@ -45,6 +45,22 @@ for the genesis list. No seed/private-key Excel
 for mainnet/original coins — a seed Excel is demo/testnet only. The offline
 page makes no network calls (`connect-src 'none'`).
 
+
+## Explorer (WhatsOnChain-inspired layout, original Aura branding)
+Homepage `/` and `/explorer`: search block height / transaction hash / 0x
+address, latest-block cards, **Testnet Summary** with live truthful stats
+(height, mempool, total txs, finality, issued/max supply, founder wallets;
+exchange rate shown as —, no price/hashrate/difficulty invented), latest
+blocks list, API section and FAQ. Menu drawer: APIs / Blocks / Tools /
+Settings / Search / Wallet / Top Wallets + Network selector (Testnet LIVE;
+Mainnet — not launched, selecting it stays on testnet). `/blocks` latest
+blocks, `/tools` wallet/offline/search/top-wallets/genesis + unit converter
++ address-format check, `/settings` display-only. `/api-docs` (also `/apis`,
+`/plans`): Blockchain Data / Record Anchor (preview, not live) / Broadcaster
+APIs, plan tiers are **preview only — no payment, no card, no keys taken**,
+live testnet endpoints listed. `/signin`: **preview UI only — accounts not
+live, no email/password collected, no fake auth**; wallet is local/no-account.
+
 ## Web wallet (non-custodial, testnet only)
 Premium AMOLED UI: sticky glass header, hero balance/address/actions first,
 create/import next, lock + guided friend flow collapsed to reduce clutter;
