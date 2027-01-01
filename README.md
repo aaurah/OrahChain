@@ -140,6 +140,12 @@ public addresses only with publishable checksum + `--verify`, JSON-RPC 2.0
 compatibility layer. Production client recommendation: fork go-ethereum.
 Still testnet only; mainnet NO-GO blockers listed in PHASE2.md.
 
+## Phase 2b (started 2027-01-01)
+go-ethereum fork scaffold: `PHASE2B.md` + `geth/` (chain params, Clique
+genesis template + builder from public addresses only, 7-signer validator
+plan, build instructions, wallet/explorer/RPC compatibility, audit/legal
+gates). Testnet only; no geth source/keys in this repo.
+
 ## Limits of this prototype
 - Single process, persistent testnet state, gossip rules only (no real P2P transport)
 - Pure-Python ECDSA (slow signing; benchmark shows it)
