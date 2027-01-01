@@ -46,7 +46,7 @@ for mainnet/original coins — a seed Excel is demo/testnet only. The offline
 page makes no network calls (`connect-src 'none'`).
 
 ## Web wallet (non-custodial, testnet only)
-Public testnet: **https://chain.orahdex.site/wallet** (Termux supervised service `orahchain`, Cloudflare Tunnel; **persistent testnet** — genesis loads the 88 demo Founder balances as spendable testnet coins and state survives restart via atomic `data/state.json`, override with `ORAHCHAIN_STATE`; explorer at https://chain.orahdex.site/explorer). Locally run the server, open **http://127.0.0.1:8546/wallet** — or open
+Public testnet: **https://chain.orahdex.site/wallet** (Termux supervised service `orahchain`, Cloudflare Tunnel; **persistent testnet** — genesis loads the 88 demo Founder balances as spendable testnet coins and state survives restart via atomic `data/state.json`, override with `ORAHCHAIN_STATE`; explorer at https://chain.orahdex.site/explorer, top wallets (88 mainnet-candidate public addresses, planned 6,300,000 ORAH, mainnet not launched) at https://chain.orahdex.site/top-wallets). Locally run the server, open **http://127.0.0.1:8546/wallet** — or open
 `wallet/index.html` directly. Easy 4 steps like the explainer video:
 **1 Create My Wallet → 2 Get free 100 testnet coins → 3 Save 12 words
 (mandatory confirm) → 4 Send 1 coin to Friend Wallet** (create Friend

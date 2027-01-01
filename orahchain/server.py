@@ -5,7 +5,7 @@ testnet balances plus faucet/validator demo allocations; state is saved
 atomically after every tx/block and reloaded on restart. TESTNET ONLY -
 demo keys known/public, no real value, never mainnet.
 """
-import json, os, re, threading, time
+import csv, html, json, os, re, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 from .core import Chain, Tx, Wallet, COIN, MAX_SUPPLY, TARGET_BLOCK_MS
@@ -74,7 +74,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:#111;padding:14px;borde
 a{color:#0af}</style></head><body>
 <h1>∞ OrahChain Explorer</h1>
 <p class=warn>TESTNET DEMO ONLY — no real value, not mainnet. 88 demo Founder wallets loaded at genesis.</p>
-<p><a href=/wallet>Wallet</a> · <a href=/genesis>Genesis 88</a> · <a href=/health>Health</a></p>
+<p><a href=/wallet>Wallet</a> · <a href=/top-wallets>Top Wallets</a> · <a href=/genesis>Genesis 88</a> · <a href=/health>Health</a></p>
 <input id=q placeholder="Address 0x… / block height / tx hash">
 <button onclick=go()>Search</button>
 <pre id=out>Loading…</pre>
@@ -88,6 +88,65 @@ function go(){const q=document.getElementById('q').value.trim();
  else document.getElementById('out').textContent='Enter address, block height, or tx hash';}
 show('/api/explorer');
 </script></body></html>"""
+
+
+HOME_HTML = """<!doctype html><html><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>OrahChain</title>
+<style>body{background:#000;color:#eee;font-family:system-ui;margin:0;padding:24px;text-align:center}
+h1{font-size:38px;margin:24px 0 8px}.sub{color:#aaa;font-size:18px}
+.warn{background:#3a2a00;color:#ffd27d;padding:14px;border-radius:14px;font-size:17px;max-width:640px;margin:20px auto}
+a.btn{display:block;max-width:520px;margin:14px auto;padding:20px;border-radius:16px;
+background:#0af;color:#000;font-size:22px;font-weight:800;text-decoration:none}
+a.btn.alt{background:#161616;color:#0af;border:2px solid #0af}</style></head><body>
+<h1>∞ OrahChain</h1>
+<p class=sub>Hybrid ETH / BTC / SOL-inspired chain · wallet-as-node</p>
+<p class=warn>TESTNET LIVE — demo coins only, no real value. Mainnet not launched yet.</p>
+<a class=btn href=/wallet>👛 Wallet</a>
+<a class="btn alt" href=/wallet/offline>📴 Offline Wallet</a>
+<a class=btn href=/explorer>🔍 Explorer</a>
+<a class="btn alt" href=/top-wallets>🏆 Top Wallets (88)</a>
+<a class=btn href=/genesis>🌱 Genesis 88</a>
+<a class="btn alt" href=/health>❤️ Health</a>
+</body></html>"""
+
+def top_wallets():
+    """88 mainnet-candidate public addresses, ranked by planned coins.
+
+    Candidate only: mainnet not launched, no original coins allocated yet.
+    Public addresses only - never seeds/keys.
+    """
+    path=os.path.join(os.path.dirname(__file__),"..","genesis","mainnet-candidate","circulation.csv")
+    with open(path,newline="") as f: rows=list(csv.DictReader(f))
+    out=[{"rank":0,"index":int(r["index"]),"label":r["label"],"address":r["address"],
+          "coins_orah":float(r["amount_orah"]),"amount_base_units":int(r["amount_base_units"]),
+          "lock_years":int(r["lock_years"]),"cliff_years":int(r["cliff_years"])} for r in rows]
+    out.sort(key=lambda r:(-r["amount_base_units"],r["index"]))
+    for i,r in enumerate(out,1): r["rank"]=i
+    total=sum(r["amount_base_units"] for r in out)
+    return {"network":"mainnet-candidate","launched":False,
+      "warning":"MAINNET CANDIDATE ONLY - mainnet not launched, no original coins yet. Planned allocation only.",
+      "wallets":len(out),"total_orah":total/COIN,"total_base_units":total,"rows":out}
+
+def top_wallets_html():
+    d=top_wallets()
+    trs="".join(f"<tr><td>{r['rank']}</td><td>{html.escape(r['label'])}</td>"
+      f"<td class=a>{html.escape(r['address'])}</td><td class=n>{r['coins_orah']:,.8f} ORAH</td></tr>" for r in d["rows"])
+    return f"""<!doctype html><html><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>OrahChain Top Wallets (mainnet candidate)</title>
+<style>body{{background:#000;color:#eee;font-family:system-ui;margin:0;padding:20px}}
+h1{{font-size:30px}}.warn{{background:#3a2a00;color:#ffd27d;padding:14px;border-radius:12px;font-size:18px}}
+.total{{font-size:24px;font-weight:800;color:#0f9}}a{{color:#0af;font-size:18px}}
+.wrap{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;min-width:720px}}
+th,td{{padding:12px;border-bottom:1px solid #333;text-align:left}}th{{color:#0af}}
+.a{{font-family:monospace;word-break:break-all}}.n{{white-space:nowrap;font-weight:700}}</style></head><body>
+<h1>∞ OrahChain Top Wallets</h1>
+<p class=warn>⚠️ MAINNET CANDIDATE ONLY — mainnet not launched, no original coins yet. Planned allocation only, vesting 4 years / 1-year cliff label.</p>
+<p class=total>88 wallets · Total {d['total_orah']:,.0f} ORAH</p>
+<p><a href=/wallet>Wallet</a> · <a href=/explorer>Explorer</a> · <a href=/genesis>Genesis</a> · <a href=/health>Health</a></p>
+<div class=wrap><table><thead><tr><th>Rank</th><th>Wallet</th><th>Public address</th><th>Coins planned</th></tr></thead>
+<tbody>{trs}</tbody></table></div></body></html>"""
 
 def offline_wallet_html():
     """Standalone offline-create page: wallet.js inlined, no network calls.
@@ -143,7 +202,9 @@ def serve(host="127.0.0.1", port=8546):
         def do_GET(self):
             p = urlparse(self.path).path.rstrip("/") or "/"
             with node.lock:
-                if p in ("/", "/health"):
+                if p == "/":
+                    return self._html(HOME_HTML)
+                if p == "/health":
                     rows, live = founder_live()
                     return self._json({"chain": "OrahChain testnet prototype",
                         "network": "testnet-demo", "persistent": True,
@@ -158,10 +219,14 @@ def serve(host="127.0.0.1", port=8546):
                         "endpoints": ["/explorer", "/api/explorer", "/api/address/<address>",
                                       "/api/tx/<hash>", "/chain", "/block/<height>",
                                       "/balance/<address>", "/wallet",
-                                      "/wallet/offline", "/genesis", "/validators", "POST /rpc",
+                                      "/wallet/offline", "/genesis", "/top-wallets", "/api/top-wallets", "/validators", "POST /rpc",
                                       "POST /tx", "POST /demo/transfer"]})
                 if p == "/explorer":
                     return self._html(EXPLORER_HTML)
+                if p == "/top-wallets":
+                    return self._html(top_wallets_html())
+                if p == "/api/top-wallets":
+                    return self._json(top_wallets())
                 if p == "/api/explorer":
                     rows, live = founder_live()
                     return self._json({"network": "testnet-demo",
