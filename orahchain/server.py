@@ -90,25 +90,34 @@ show('/api/explorer');
 </script></body></html>"""
 
 
-HOME_HTML = """<!doctype html><html><head><meta charset=utf-8>
+HOME_HTML = """<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
-<title>OrahChain</title>
-<style>body{background:#000;color:#eee;font-family:system-ui;margin:0;padding:24px;text-align:center}
-h1{font-size:38px;margin:24px 0 8px}.sub{color:#aaa;font-size:18px}
-.warn{background:#3a2a00;color:#ffd27d;padding:14px;border-radius:14px;font-size:17px;max-width:640px;margin:20px auto}
-a.btn{display:block;max-width:520px;margin:14px auto;padding:20px;border-radius:16px;
-background:#0af;color:#000;font-size:22px;font-weight:800;text-decoration:none}
-a.btn.alt{background:#161616;color:#0af;border:2px solid #0af}</style></head><body>
-<h1>∞ OrahChain</h1>
-<p class=sub>Hybrid ETH / BTC / SOL-inspired chain · wallet-as-node</p>
+<title>OrahChain — Wallet, Explorer, Top Wallets</title>
+<style>
+*{box-sizing:border-box}html,body{overflow-x:hidden}body{margin:0;min-height:100vh;background:#000;color:#f7fbff;font-family:Inter,system-ui,-apple-system,sans-serif;padding:22px 16px 54px}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(700px 460px at 8% -5%,rgba(0,229,255,.26),transparent 62%),radial-gradient(640px 520px at 96% 4%,rgba(139,92,255,.25),transparent 64%),radial-gradient(560px 520px at 50% 112%,rgba(0,255,163,.14),transparent 65%),#000}
+body::after{content:"";position:fixed;inset:0;z-index:-1;opacity:.32;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,#000,transparent 74%)}
+.wrap{max-width:920px;margin:0 auto}.hero{text-align:center;padding:38px 18px 24px}.orb{width:96px;height:96px;margin:0 auto 20px;display:grid;place-items:center;font-size:58px;border-radius:32px;color:#8affd1;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.28),transparent 38%),linear-gradient(145deg,rgba(0,229,255,.22),rgba(139,92,255,.2));border:1px solid rgba(0,229,255,.36);box-shadow:0 24px 70px rgba(0,229,255,.18),inset 0 1px 0 rgba(255,255,255,.18)}
+.kicker{color:#00ffa3;font-size:12px;font-weight:900;letter-spacing:.24em;text-transform:uppercase}h1{font-size:clamp(52px,13vw,88px);line-height:.96;letter-spacing:-.06em;margin:12px 0;background:linear-gradient(92deg,#fff,#9df4ff 52%,#8affd1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#a9b6c8;font-size:clamp(18px,4vw,22px);margin:0 auto;max-width:680px}.warn{background:linear-gradient(135deg,rgba(255,170,0,.18),rgba(255,92,0,.07));border:1px solid rgba(255,196,107,.42);color:#ffe0a3;padding:15px 18px;border-radius:20px;font-size:17px;font-weight:750;max-width:720px;margin:24px auto;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{padding:18px;border-radius:22px;background:rgba(255,255,255,.055);border:1px solid rgba(130,220,255,.17);backdrop-filter:blur(16px);text-align:center}.stat b{display:block;font-size:clamp(25px,6vw,38px);letter-spacing:-.03em}.stat span{color:#93a7bd;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}a.btn{display:block;padding:24px;border-radius:26px;background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(130,220,255,.2);color:#fff;text-decoration:none;box-shadow:0 22px 55px rgba(0,0,0,.42);backdrop-filter:blur(18px);transition:transform .16s ease,border-color .16s ease}a.btn:hover{transform:translateY(-2px);border-color:rgba(0,255,163,.48)}a.btn.primary{background:radial-gradient(420px 220px at 100% 0%,rgba(0,255,163,.2),transparent 64%),linear-gradient(145deg,rgba(0,229,255,.18),rgba(139,92,255,.12))}
+.icon{font-size:34px;display:block;margin-bottom:12px}.btn b{font-size:25px;letter-spacing:-.02em}.btn small{display:block;color:#a9b6c8;font-size:16px;line-height:1.45;margin-top:7px}.foot{text-align:center;color:#71839a;margin-top:28px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.hero{padding-top:22px}a.btn{padding:21px}}
+</style></head><body><main class=wrap>
+<section class=hero><div class=orb>∞</div><div class=kicker>Aura · Living Chain</div>
+<h1>OrahChain</h1><p class=sub>Hybrid ETH / BTC / SOL-inspired chain · wallet-as-node · beautiful, simple, yours.</p>
 <p class=warn>TESTNET LIVE — demo coins only, no real value. Mainnet not launched yet.</p>
-<a class=btn href=/wallet>👛 Wallet</a>
-<a class="btn alt" href=/wallet/offline>📴 Offline Wallet</a>
-<a class=btn href=/explorer>🔍 Explorer</a>
-<a class="btn alt" href=/top-wallets>🏆 Top Wallets (88)</a>
-<a class=btn href=/genesis>🌱 Genesis 88</a>
-<a class="btn alt" href=/health>❤️ Health</a>
-</body></html>"""
+<div class=stats><div class=stat><b>88</b><span>Founder wallets</span></div><div class=stat><b>6.3M</b><span>ORAH planned</span></div><div class=stat><b>21M</b><span>Max supply design</span></div></div></section>
+<nav class=grid>
+<a class="btn primary" href=/wallet><span class=icon>👛</span><b>Wallet</b><small>Create or import, big balance, get free testnet coins, send to friend.</small></a>
+<a class=btn href=/wallet/offline><span class=icon>📴</span><b>Offline Wallet</b><small>Airplane-mode creation, paper/PDF wallets, public addresses only export.</small></a>
+<a class=btn href=/explorer><span class=icon>🔍</span><b>Explorer</b><small>Search address, block height or transaction hash.</small></a>
+<a class=btn href=/top-wallets><span class=icon>🏆</span><b>Top Wallets (88)</b><small>Ranked public addresses and planned coins. Candidate only.</small></a>
+<a class=btn href=/genesis><span class=icon>🌱</span><b>Genesis 88</b><small>Testnet genesis allocations and live founder balances.</small></a>
+<a class=btn href=/health><span class=icon>❤️</span><b>Health</b><small>Chain height, persistence, issued supply and endpoints.</small></a>
+</nav><p class=foot>Testnet prototype · no coin sale · mainnet requires validators, audit and legal.</p>
+</main></body></html>"""
 
 def top_wallets():
     """88 mainnet-candidate public addresses, ranked by planned coins.
@@ -130,23 +139,30 @@ def top_wallets():
 
 def top_wallets_html():
     d=top_wallets()
-    trs="".join(f"<tr><td>{r['rank']}</td><td>{html.escape(r['label'])}</td>"
+    trs="".join(f"<tr><td><span class=rank>{r['rank']}</span></td><td class=wallet>{html.escape(r['label'])}</td>"
       f"<td class=a>{html.escape(r['address'])}</td><td class=n>{r['coins_orah']:,.8f} ORAH</td></tr>" for r in d["rows"])
-    return f"""<!doctype html><html><head><meta charset=utf-8>
+    return f"""<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
-<title>OrahChain Top Wallets (mainnet candidate)</title>
-<style>body{{background:#000;color:#eee;font-family:system-ui;margin:0;padding:20px}}
-h1{{font-size:30px}}.warn{{background:#3a2a00;color:#ffd27d;padding:14px;border-radius:12px;font-size:18px}}
-.total{{font-size:24px;font-weight:800;color:#0f9}}a{{color:#0af;font-size:18px}}
-.wrap{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;min-width:720px}}
-th,td{{padding:12px;border-bottom:1px solid #333;text-align:left}}th{{color:#0af}}
-.a{{font-family:monospace;word-break:break-all}}.n{{white-space:nowrap;font-weight:700}}</style></head><body>
-<h1>∞ OrahChain Top Wallets</h1>
+<title>OrahChain Top Wallets — 88 mainnet candidate</title>
+<style>
+*{{box-sizing:border-box}}html,body{{overflow-x:hidden}}body{{margin:0;min-height:100vh;background:#000;color:#f7fbff;font-family:Inter,system-ui,-apple-system,sans-serif;padding:22px 16px 56px}}
+body::before{{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(700px 460px at 8% -5%,rgba(0,229,255,.24),transparent 62%),radial-gradient(640px 520px at 96% 4%,rgba(139,92,255,.23),transparent 64%),radial-gradient(560px 520px at 50% 112%,rgba(0,255,163,.12),transparent 65%),#000}}
+.wrap{{max-width:1080px;margin:0 auto}}.top{{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}}
+.kicker{{color:#00ffa3;font-size:12px;font-weight:900;letter-spacing:.24em;text-transform:uppercase}}h1{{font-size:clamp(42px,10vw,72px);line-height:.98;letter-spacing:-.055em;margin:10px 0;background:linear-gradient(92deg,#fff,#9df4ff 52%,#8affd1);-webkit-background-clip:text;background-clip:text;color:transparent}}
+.sub{{color:#a9b6c8;font-size:19px;max-width:720px}}.nav{{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}}.nav a{{color:#00131f;background:linear-gradient(92deg,#00e5ff,#00ffa3);font-weight:900;text-decoration:none;padding:11px 16px;border-radius:999px}}.nav a.alt{{color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(130,220,255,.22)}}
+.warn{{background:linear-gradient(135deg,rgba(255,170,0,.18),rgba(255,92,0,.07));border:1px solid rgba(255,196,107,.42);color:#ffe0a3;padding:16px 18px;border-radius:20px;font-size:17px;font-weight:750;margin:22px 0}}
+.stats{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}}.stat{{padding:19px;border-radius:23px;background:rgba(255,255,255,.055);border:1px solid rgba(130,220,255,.17);backdrop-filter:blur(16px)}}.stat b{{display:block;font-size:clamp(27px,6vw,40px);letter-spacing:-.035em}}.stat span{{color:#93a7bd;font-size:13px;font-weight:850;text-transform:uppercase;letter-spacing:.1em}}
+.card{{border:1px solid rgba(130,220,255,.18);border-radius:27px;background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden;backdrop-filter:blur(18px)}}
+.wrap-table{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;min-width:760px}}th,td{{padding:15px 16px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;vertical-align:middle}}th{{position:sticky;top:0;background:rgba(3,10,18,.94);color:#8affd1;font-size:13px;text-transform:uppercase;letter-spacing:.12em;z-index:2}}tbody tr{{transition:background .15s ease}}tbody tr:hover{{background:rgba(0,229,255,.055)}}
+.rank{{display:inline-grid;place-items:center;min-width:42px;height:42px;padding:0 8px;border-radius:14px;font-weight:950;color:#00131f;background:linear-gradient(135deg,#00e5ff,#00ffa3);box-shadow:0 10px 26px rgba(0,229,255,.18)}}.wallet{{font-weight:800;white-space:nowrap}}.a{{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;word-break:break-all;color:#cfeaff}}.n{{white-space:nowrap;font-weight:900;color:#8affd1}}
+@media(max-width:700px){{body{{padding:16px 11px 44px}}.stats{{grid-template-columns:1fr}}.card{{border-radius:23px}}table{{min-width:0}}thead{{display:none}}tbody,tr,td{{display:block;width:100%}}tr{{padding:15px;border-bottom:1px solid rgba(255,255,255,.1)}}td{{border:0;padding:5px 0}}.wallet{{white-space:normal;font-size:19px}}.n{{font-size:20px}}}}
+</style></head><body><main class=wrap>
+<div class=top><div><div class=kicker>Aura · OrahChain</div><h1>∞ Top Wallets</h1><p class=sub>88 founder public addresses, ranked by planned allocation.</p></div>
+<nav class=nav><a href=/wallet>👛 Wallet</a><a class=alt href=/explorer>Explorer</a><a class=alt href=/genesis>Genesis</a><a class=alt href=/health>Health</a></nav></div>
 <p class=warn>⚠️ MAINNET CANDIDATE ONLY — mainnet not launched, no original coins yet. Planned allocation only, vesting 4 years / 1-year cliff label.</p>
-<p class=total>88 wallets · Total {d['total_orah']:,.0f} ORAH</p>
-<p><a href=/wallet>Wallet</a> · <a href=/explorer>Explorer</a> · <a href=/genesis>Genesis</a> · <a href=/health>Health</a></p>
-<div class=wrap><table><thead><tr><th>Rank</th><th>Wallet</th><th>Public address</th><th>Coins planned</th></tr></thead>
-<tbody>{trs}</tbody></table></div></body></html>"""
+<div class=stats><div class=stat><b>88</b><span>Wallets</span></div><div class=stat><b>{d['total_orah']:,.0f} ORAH</b><span>Total planned</span></div><div class=stat><b>71,590.909</b><span>ORAH each approx.</span></div></div>
+<div class=card><div class=wrap-table><table><thead><tr><th>Rank</th><th>Wallet</th><th>Public address</th><th>Coins planned</th></tr></thead>
+<tbody>{trs}</tbody></table></div></div></main></body></html>"""
 
 def offline_wallet_html():
     """Standalone offline-create page: wallet.js inlined, no network calls.
