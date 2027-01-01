@@ -87,6 +87,20 @@ function go(){const q=document.getElementById('q').value.trim();
 show('/api/explorer');
 </script></body></html>"""
 
+def offline_wallet_html():
+    """Standalone offline-create page: wallet.js inlined, no network calls.
+
+    The saved/bookmarked page works in airplane mode. It generates a
+    12-word seed + public address locally only; online-generated seeds are
+    labelled not mainnet-safe in the page itself.
+    """
+    root = os.path.join(os.path.dirname(__file__), "..", "wallet")
+    template = open(os.path.join(root, "offline.html")).read()
+    wallet_js = open(os.path.join(root, "wallet.js")).read()
+    if "/*__ORAHCHAIN_WALLET_JS__*/" not in template:
+        raise RuntimeError("offline wallet template placeholder missing")
+    return template.replace("/*__ORAHCHAIN_WALLET_JS__*/", wallet_js)
+
 def tx_index(chain):
     """hash -> (height, tx dict) across all blocks."""
     idx = {}
@@ -137,7 +151,8 @@ def serve(host="127.0.0.1", port=8546):
                             for k, w in wallets.items()},
                         "endpoints": ["/explorer", "/api/explorer", "/api/address/<address>",
                                       "/api/tx/<hash>", "/chain", "/block/<height>",
-                                      "/balance/<address>", "/wallet", "/genesis",
+                                      "/balance/<address>", "/wallet",
+                                      "/wallet/offline", "/genesis",
                                       "POST /tx", "POST /demo/transfer"]})
                 if p == "/explorer":
                     return self._html(EXPLORER_HTML)
@@ -176,6 +191,8 @@ def serve(host="127.0.0.1", port=8546):
                         "from": t["sender"], "to": t["to"],
                         "amount_orah": t["amount"] / COIN,
                         "fee_orah": t["fee"] / COIN, "nonce": t["nonce"]})
+                if p in ("/wallet/offline", "/offline"):
+                    return self._html(offline_wallet_html())
                 if p in ("/wallet", "/wallet/wallet.js", "/wallet.js"):
                     root = os.path.join(os.path.dirname(__file__), "..", "wallet")
                     name = "index.html" if p == "/wallet" else "wallet.js"
