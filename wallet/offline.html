@@ -11,20 +11,53 @@ h1{font-size:32px;margin:8px 0}h2{font-size:26px;margin:0 0 10px}.sub{color:#bbb
 .ok{background:#062b12;border:1px solid #2a7;color:#bff5d2;border-radius:14px;padding:14px 16px;font-weight:700}
 button{display:block;width:100%;background:#0af;color:#00131f;border:0;border-radius:14px;padding:19px;font-size:21px;font-weight:800;margin:12px 0;cursor:pointer}
 button.secondary{background:#222;color:#fff;border:1px solid #555}button:disabled{opacity:.35;cursor:not-allowed}
+button.one-click{font-size:27px;padding:26px 16px;line-height:1.25;background:linear-gradient(90deg,#0af,#0f9);box-shadow:0 0 22px #0af8}
 .label{color:#aaa;font-size:15px;text-transform:uppercase;letter-spacing:.06em;margin-top:16px}
 .addr{word-break:break-all;color:#ddd;font-size:17px;margin:8px 0;user-select:all}
 .seed{background:#1c1400;border:2px solid #a60;border-radius:14px;padding:18px;font-size:24px;font-weight:700;line-height:1.9;word-spacing:.3em}
 .seed b{color:#0af}.check{display:flex;gap:12px;align-items:flex-start;font-size:19px;margin:16px 0}
 .check input{width:28px;height:28px;flex:0 0 auto;margin:2px 0}.hidden{display:none}
 #status{min-height:28px;color:#9fdc9f;font-weight:700}#status.err{color:#ff9a9a}ol{padding-left:24px}
-input[type=number]{width:100%;background:#000;color:#fff;border:2px solid #555;border-radius:14px;padding:16px;font-size:28px;font-weight:800;margin:6px 0 12px}
+input[type=number],input[type=password]{width:100%;background:#000;color:#fff;border:2px solid #555;border-radius:14px;padding:16px;font-size:28px;font-weight:800;margin:6px 0 12px}
+input[type=password]{font-size:20px}
 .bulk-row{border:1px solid #333;border-radius:14px;padding:14px;margin:12px 0;background:#0a0a0a}
 .bulk-row.done{border-color:#2a7}.bulk-seed{margin-top:10px}
+#bulkPrintArea{display:none}
+@media print{
+  body{max-width:none;background:#fff;color:#000;padding:0;font-size:16px}
+  body.printing-bulk>*:not(#bulkPrintArea){display:none!important}
+  body.printing-bulk #bulkPrintArea{display:block}
+  .paper-page{page-break-after:always;break-after:page;border:2px solid #000;border-radius:12px;padding:28px;margin:0;color:#000;background:#fff}
+  .paper-page:last-child{page-break-after:auto;break-after:auto}
+  .paper-warn{border:2px solid #000;padding:12px}
+  .paper-mono{font-family:ui-monospace,monospace;word-break:break-all;font-size:17px}
+  .paper-seed{font-size:25px;font-weight:700;line-height:1.9;border:2px solid #000;padding:16px}
+}
 </style></head><body>
 <h1>📴 OrahChain Offline Wallet</h1>
 <p class="sub">Create wallet through browser — no network calls.</p>
 
 <div class="warn">⚠️ Online-generated seed is NOT mainnet/original-coins safe. Fresh offline only: save/bookmark this page first, then airplane mode ON, Wi-Fi/mobile data/Bluetooth OFF, reopen the saved page, then generate. Never share seed phrase — not photo, screenshot, chat, email or cloud.</div>
+
+<div class="card">
+  <h2>⚡ Single click: 86 wallets PDF</h2>
+  <p>Save this page first (step 1 below), airplane mode ON, reopen the saved page. Then tick both boxes and tap the one big button — it generates <b>86 wallets, labels 3–88</b>, and opens <b>Print / Save PDF</b> straight away. No extra steps.</p>
+  <label class="check"><input type="checkbox" id="oneClickOfflineAck">
+    <span>Airplane mode is ON, Wi-Fi/mobile data/Bluetooth are OFF, and this is a fresh offline device/browser.</span></label>
+  <label class="check"><input type="checkbox" id="oneClickPdfAck">
+    <span>I understand the PDF contains all 86 seed phrases, anyone with the paper/PDF/printer copy can steal every wallet, and I will save/print only offline (own printer or On My iPhone), never photo/email/cloud/share.</span></label>
+  <button id="oneClick86Pdf" class="one-click" disabled>⚡ Create 86 wallets + PDF<br>(labels 3–88)</button>
+  <p id="oneClickStatus" class="sub">One click only after both ticks. Generated locally in this browser — no network calls, no server upload. Online-generated seeds are DEMO/TESTNET ONLY; fresh offline only for mainnet/original coins.</p>
+  <div id="oneClickExport" class="hidden">
+    <p class="ok">PDF step opened ✅ Check the paper/PDF is saved safe offline. Then export public addresses only for genesis — no seeds in this export.</p>
+    <button id="oneClickCopyPublic" class="secondary">📋 Copy 86 public addresses only</button>
+    <button id="oneClickDownloadCsv" class="secondary">⬇️ Download 86 public addresses CSV only</button>
+    <button id="oneClickDownloadText" class="secondary">⬇️ Download 86 public addresses text only</button>
+    <label class="check"><input type="checkbox" id="oneClickPdfSavedAck">
+      <span>I actually printed/saved the PDF and kept it safe offline. Now clear every seed from this browser.</span></label>
+    <button id="oneClickClearSeeds" class="secondary" disabled>🙈 Clear all 86 seeds from browser</button>
+  </div>
+</div>
 
 <div class="card">
   <h2>1. Save this page before offline</h2>
@@ -61,7 +94,7 @@ input[type=number]{width:100%;background:#000;color:#fff;border:2px solid #555;b
 <div class="card">
   <h2>3. Create many offline wallets together</h2>
   <p>For the remaining founder wallets: number is <b>86</b> and labels start at <b>3</b> (wallets 1–2 already created). Generate only after airplane mode ON and reopening the saved page. Everything is generated locally in this browser — no network, no server upload.</p>
-  <div class="warn">⚠️ No seed Excel for mainnet/original coins. A seed/private-key Excel file is DEMO/TESTNET ONLY and anyone with it can steal every wallet. Here each seed is revealed one at a time: write it on paper/metal, tick saved, hide it. Export/copy gives <b>public addresses only</b>.</div>
+  <div class="warn">⚠️ No seed Excel for mainnet/original coins. A seed/private-key Excel file is DEMO/TESTNET ONLY and anyone with it can steal every wallet. Here each seed is revealed one at a time: write it on paper/metal, tick saved, hide it — or Print/Save PDF paper wallets below before hiding. Export/copy gives <b>public addresses only</b>.</div>
   <div class="label">How many wallets</div>
   <input type="number" id="bulkCount" value="86" min="1" max="200" inputmode="numeric">
   <div class="label">Start label number</div>
@@ -71,6 +104,28 @@ input[type=number]{width:100%;background:#000;color:#fff;border:2px solid #555;b
   <button id="createBulk" disabled>➕ Generate offline wallets</button>
   <p id="bulkProgress" class="sub"></p>
   <div id="bulkList"></div>
+
+  <h2>Print / Save PDF paper wallets</h2>
+  <p>Like the last paper wallets: <b>one page per wallet</b> with public address + 12-word seed. Print or save as PDF <b>before</b> hiding/clearing seeds. On iPhone, use the print screen, then your own printer or Save to Files → On My iPhone if your iOS offers PDF saving.</p>
+  <div class="warn">⚠️ Printer/PDF steals: anyone with the printed pages, saved PDF, printer copy or printer memory can steal every wallet in it. Own printer only. Keep paper/PDF offline in a safe place. Never photo, screenshot, email, cloud-save or share. Fresh offline only for mainnet/original coins; online-generated seeds are DEMO/TESTNET ONLY, never reuse for mainnet/real money.</div>
+  <p class="sub">Optional password gate: set a password to lock the Print/Save PDF button in this browser session. It does <b>not</b> encrypt the paper or PDF. Never tell anyone the password. If you forget it, seeds can still be revealed one at a time above.</p>
+  <div class="label">Optional PDF password (at least 8 characters)</div>
+  <input type="password" id="bulkPdfPassword" autocomplete="new-password" placeholder="Optional — leave empty for no gate">
+  <input type="password" id="bulkPdfPassword2" autocomplete="new-password" placeholder="Type optional password again">
+  <button id="setBulkPdfGate" class="secondary">🔑 Set optional PDF password gate</button>
+  <div class="label">Unlock PDF print</div>
+  <input type="password" id="bulkPdfUnlockPassword" autocomplete="current-password" placeholder="Enter PDF password if gate is set">
+  <button id="unlockBulkPdf" class="secondary">🔓 Unlock Print / Save PDF</button>
+  <button id="lockBulkPdf" class="secondary">🔒 Lock Print / Save PDF again</button>
+  <p id="bulkPdfGateStatus" class="sub">No PDF password gate set — print unlocks after generating wallets and ticking the warning below.</p>
+  <label class="check"><input type="checkbox" id="bulkPdfAck">
+    <span>I understand the paper/PDF contains every seed, anyone with it can steal the wallets, and I will use my own printer / save only offline On My iPhone, never cloud/email/share.</span></label>
+  <button id="printBulkPdf" disabled>🖨️ Print / Save PDF — one page per wallet</button>
+  <label class="check"><input type="checkbox" id="bulkPdfSavedAck" disabled>
+    <span>I actually printed/saved the PDF and kept it safe offline. Now clear every seed from this browser.</span></label>
+  <button id="clearBulkSeeds" class="secondary" disabled>🙈 Clear all seeds + unlock public addresses export</button>
+  <p class="sub">Public addresses export below is separate and contains no seeds. Send only that CSV/text list for genesis.</p>
+
   <button id="copyBulkPublic" class="secondary" disabled>📋 Copy public addresses only</button>
   <button id="downloadBulkCsv" class="secondary" disabled>⬇️ Download public addresses CSV only</button>
   <button id="downloadBulkText" class="secondary" disabled>⬇️ Download public addresses text only</button>
@@ -82,6 +137,8 @@ input[type=number]{width:100%;background:#000;color:#fff;border:2px solid #555;b
   <p>Share <b>public address only</b> for genesis/allocation. Keep paper seed offline. Test restore with demo/testnet first. Mainnet/original coins still need audit, legal, validators and genesis launch — this page alone does not create original coins or value.</p>
 </div>
 
+<div id="bulkPrintArea" aria-hidden="true"></div>
+
 <script>
 /*__ORAHCHAIN_WALLET_JS__*/
 </script>
@@ -90,6 +147,9 @@ input[type=number]{width:100%;background:#000;color:#fff;border:2px solid #555;b
 const $ = id => document.getElementById(id);
 let offlineWallet = null;
 let bulkWallets = [];
+let bulkPdfGate = null;
+let bulkPdfUnlocked = true;
+let bulkPdfPrintAttempted = false;
 function say(msg, err) { const s = $("status"); s.textContent = msg; s.className = err ? "err" : ""; }
 function netCheck() {
   const online = navigator.onLine;
@@ -144,6 +204,14 @@ $("hideSeed").onclick = () => {
 /* Bulk offline: seeds stay in memory only, revealed one at a time.
    Export/copy below uses publicAddressesCsv/Text — public addresses only,
    never seed phrase or private key. No seed Excel is offered here. */
+function refreshOneClickButton() {
+  const ticks = $("oneClickOfflineAck").checked && $("oneClickPdfAck").checked;
+  const cleared = bulkWallets.length > 0 && bulkWallets.every(w => !w.phrase);
+  $("oneClick86Pdf").disabled = !ticks || cleared;
+  $("oneClick86Pdf").innerHTML = bulkWallets.length && !cleared
+    ? "🖨️ Open Print / Save PDF again<br>(same 86 wallets, labels 3–88)"
+    : "⚡ Create 86 wallets + PDF<br>(labels 3–88)";
+}
 function bulkDoneCount() { return bulkWallets.filter(w => w.paperSaved && !w.phrase).length; }
 function bulkRefresh() {
   const done = bulkDoneCount(), total = bulkWallets.length;
@@ -156,16 +224,33 @@ function bulkRefresh() {
   $("copyBulkPublic").disabled = !ready;
   $("downloadBulkCsv").disabled = !ready;
   $("downloadBulkText").disabled = !ready;
+  const allSeedsPresent = total > 0 && bulkWallets.every(w => !!w.phrase);
+  $("printBulkPdf").disabled = !(allSeedsPresent && $("bulkPdfAck").checked &&
+    (!bulkPdfGate || bulkPdfUnlocked));
+  $("bulkPdfSavedAck").disabled = !(bulkPdfPrintAttempted && total > 0 && !ready);
+  $("clearBulkSeeds").disabled = !(bulkPdfPrintAttempted &&
+    $("bulkPdfSavedAck").checked && total > 0 && !ready);
+  $("oneClickExport").classList.toggle("hidden", !(bulkPdfPrintAttempted && total > 0));
+  $("oneClickClearSeeds").disabled = !(bulkPdfPrintAttempted &&
+    $("oneClickPdfSavedAck").checked && total > 0 && !ready);
+  refreshOneClickButton();
+  $("bulkPdfGateStatus").textContent = !bulkPdfGate
+    ? "No PDF password gate set — print unlocks after generating wallets and ticking the warning below."
+    : bulkPdfUnlocked
+      ? "🔓 PDF password gate unlocked for this browser session. Gate does not encrypt paper/PDF."
+      : "🔒 PDF password gate locked. Enter password to unlock Print / Save PDF.";
 }
 $("bulkOfflineAck").onchange = () => {
   $("createBulk").disabled = !$("bulkOfflineAck").checked || bulkWallets.length > 0;
 };
-$("createBulk").onclick = async () => { try {
-  if (!$("bulkOfflineAck").checked) return say("Tick offline/airplane mode first.", true);
-  if (bulkWallets.length) return say("Bulk wallets already generated — finish paper/metal first. Do not close page.", true);
+async function generateBulkWallets(count, start) {
+  if (bulkWallets.length) throw new Error("Bulk wallets already generated — finish paper/metal/PDF first. Do not close page.");
   $("createBulk").disabled = true;
+  $("oneClick86Pdf").disabled = true;
   say("Generating offline wallets locally…");
-  bulkWallets = await generateOfflineBulkWallets($("bulkCount").value, $("bulkStart").value);
+  bulkWallets = await generateOfflineBulkWallets(count, start);
+  bulkPdfPrintAttempted = false;
+  $("bulkPdfSavedAck").checked = false;
   $("downloadPage").disabled = true;
   const list = $("bulkList"); list.textContent = "";
   bulkWallets.forEach((w, i) => {
@@ -204,11 +289,91 @@ $("createBulk").onclick = async () => { try {
     list.appendChild(row);
   });
   bulkRefresh();
-  say(bulkWallets.length + " offline wallets generated locally ✅ Reveal one seed at a time, write paper/metal, tick, hide. Export is public addresses only — no seed Excel.");
+  say(bulkWallets.length + " offline wallets generated locally ✅ Reveal one seed at a time, write paper/metal, tick, hide — or Print/Save PDF. Export is public addresses only — no seed Excel.");
+  return bulkWallets;
+}
+$("createBulk").onclick = async () => { try {
+  if (!$("bulkOfflineAck").checked) return say("Tick offline/airplane mode first.", true);
+  await generateBulkWallets($("bulkCount").value, $("bulkStart").value);
 } catch (e) {
-  $("createBulk").disabled = !$("bulkOfflineAck").checked;
+  $("createBulk").disabled = !$("bulkOfflineAck").checked || bulkWallets.length > 0;
+  refreshOneClickButton();
   say(e.message, true);
 } };
+$("bulkPdfAck").onchange = bulkRefresh;
+$("bulkPdfSavedAck").onchange = bulkRefresh;
+$("setBulkPdfGate").onclick = async () => { try {
+  const pw = $("bulkPdfPassword").value, pw2 = $("bulkPdfPassword2").value;
+  if (!pw && !pw2) {
+    bulkPdfGate = null; bulkPdfUnlocked = true; bulkRefresh();
+    return say("No PDF password gate set. Print still needs the printer/PDF warning tick.");
+  }
+  if (pw !== pw2) return say("PDF passwords do not match. Type same password twice.", true);
+  bulkPdfGate = await paperPasswordHash(pw);
+  bulkPdfUnlocked = false;
+  $("bulkPdfPassword").value = ""; $("bulkPdfPassword2").value = "";
+  bulkRefresh();
+  say("Optional PDF password gate set and locked 🔒 Enter it below to unlock print. Gate does not encrypt paper/PDF.");
+} catch (e) { say(e.message, true); } };
+$("unlockBulkPdf").onclick = async () => { try {
+  if (!bulkPdfGate) {
+    bulkPdfUnlocked = true; bulkRefresh();
+    return say("No PDF password gate set — tick printer/PDF warning to print.");
+  }
+  const ok = await paperPasswordMatches($("bulkPdfUnlockPassword").value, bulkPdfGate);
+  $("bulkPdfUnlockPassword").value = "";
+  if (!ok) { bulkPdfUnlocked = false; bulkRefresh();
+    return say("Wrong PDF password — Print / Save PDF stays locked.", true); }
+  bulkPdfUnlocked = true; bulkRefresh();
+  say("Print / Save PDF unlocked 🔓 Tick printer/PDF warning, then print/save offline only.");
+} catch (e) { say(e.message, true); } };
+$("lockBulkPdf").onclick = () => {
+  if (bulkPdfGate) bulkPdfUnlocked = false;
+  $("bulkPdfUnlockPassword").value = "";
+  bulkRefresh();
+  say(bulkPdfGate ? "Print / Save PDF locked 🔒" :
+    "No PDF password gate set — nothing to lock.");
+};
+function clearBulkPrintArea() {
+  $("bulkPrintArea").textContent = "";
+  document.body.classList.remove("printing-bulk");
+}
+addEventListener("afterprint", () => {
+  if (!bulkPdfPrintAttempted) return;
+  clearBulkPrintArea(); bulkRefresh();
+  say("Print screen closed. Check paper/PDF is saved safe offline, tick saved below, then clear all seeds. Anyone with paper/PDF can steal every wallet.");
+});
+function printBulkPdfNow() { try {
+  if (!bulkWallets.length) return say("Generate offline wallets first.", true);
+  if (!$("bulkPdfAck").checked)
+    return say("Tick printer/PDF warning first — anyone with paper/PDF can steal every wallet.", true);
+  if (bulkPdfGate && !bulkPdfUnlocked)
+    return say("PDF password gate locked — unlock Print / Save PDF first.", true);
+  $("bulkPrintArea").innerHTML = offlineBulkPaperWalletsHtml(bulkWallets);
+  document.body.classList.add("printing-bulk");
+  bulkPdfPrintAttempted = true;
+  bulkRefresh();
+  say("Opening Print / Save PDF — one page per wallet, address + seed. Own printer or Save to Files On My iPhone only, never cloud/email/share.");
+  window.print();
+  return true;
+} catch (e) { clearBulkPrintArea(); say(e.message, true); return false; } }
+$("printBulkPdf").onclick = () => { printBulkPdfNow(); };
+function clearBulkSeedsNow(savedAck) {
+  if (!bulkPdfPrintAttempted || !savedAck)
+    return say("Print/save PDF first, check it is safe offline, then tick saved.", true);
+  bulkWallets.forEach(w => { w.phrase = null; w.paperSaved = true; });
+  document.querySelectorAll("#bulkList .bulk-seed").forEach(el => {
+    el.textContent = ""; el.classList.add("hidden");
+  });
+  document.querySelectorAll("#bulkList button, #bulkList input").forEach(el => {
+    el.disabled = true;
+  });
+  document.querySelectorAll("#bulkList .bulk-row").forEach(el => el.classList.add("done"));
+  if (bulkPdfGate) bulkPdfUnlocked = false;
+  clearBulkPrintArea(); bulkRefresh();
+  say("All seeds cleared from browser ✅ Public addresses export unlocked — send CSV/text only, never paper/PDF/seeds.");
+}
+$("clearBulkSeeds").onclick = () => clearBulkSeedsNow($("bulkPdfSavedAck").checked);
 $("copyBulkPublic").onclick = async () => {
   try { await navigator.clipboard.writeText(publicAddressesText(bulkWallets));
     say("Public addresses copied ✅ No seeds/private keys included. Safe to send for genesis list."); }
@@ -234,5 +399,35 @@ async function downloadBulkPublic(kind) {
 }
 $("downloadBulkCsv").onclick = () => downloadBulkPublic("csv").catch(e => say(e.message, true));
 $("downloadBulkText").onclick = () => downloadBulkPublic("text").catch(e => say(e.message, true));
+
+/* Single click: mandatory offline + PDF warning ticks only, then one tap
+   generates exactly 86 wallets (labels 3-88) and opens Print/Save PDF.
+   No network. Public-address export appears after the PDF step. */
+$("oneClickOfflineAck").onchange = refreshOneClickButton;
+$("oneClickPdfAck").onchange = refreshOneClickButton;
+$("oneClickPdfSavedAck").onchange = bulkRefresh;
+$("oneClick86Pdf").onclick = async () => { try {
+  if (!$("oneClickOfflineAck").checked || !$("oneClickPdfAck").checked)
+    return say("Tick both offline and PDF warning boxes first.", true);
+  if (bulkWallets.length && bulkWallets.every(w => !w.phrase))
+    return say("Seeds already cleared — reload the saved offline page for a fresh set. Public addresses export is below.", true);
+  $("bulkCount").value = "86";
+  $("bulkStart").value = "3";
+  $("bulkOfflineAck").checked = true;
+  $("bulkPdfAck").checked = true;
+  if (!bulkWallets.length) await generateBulkWallets(86, 3);
+  $("oneClickStatus").textContent =
+    "86 wallets generated locally ✅ Opening Print / Save PDF — own printer or Save to Files On My iPhone only, never cloud/email/share.";
+  if (printBulkPdfNow()) bulkRefresh();
+} catch (e) { refreshOneClickButton(); say(e.message, true); } };
+$("oneClickCopyPublic").onclick = async () => {
+  try { await navigator.clipboard.writeText(publicAddressesText(bulkWallets));
+    say("86 public addresses copied ✅ No seeds/private keys included."); }
+  catch (e) { say("Copy failed — download public addresses CSV/text instead. Never copy/share seeds.", true); }
+};
+$("oneClickDownloadCsv").onclick = () => downloadBulkPublic("csv").catch(e => say(e.message, true));
+$("oneClickDownloadText").onclick = () => downloadBulkPublic("text").catch(e => say(e.message, true));
+$("oneClickClearSeeds").onclick = () => clearBulkSeedsNow($("oneClickPdfSavedAck").checked);
+refreshOneClickButton();
 </script>
 </body></html>

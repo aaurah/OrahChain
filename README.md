@@ -31,10 +31,17 @@ RPC: `GET /` `/explorer` `/api/explorer` `/api/address/<address>` `/api/tx/<hash
 deterministic seeds — never use for real funds).
 
 Offline bulk wallets: **https://chain.orahdex.site/wallet/offline** — save the
-page first, airplane mode ON, reopen saved page, generate **86 together**
+page first, airplane mode ON, reopen saved page, then the top
+**⚡ Create 86 wallets + PDF** button (labels 3–88) needs only the offline +
+PDF-warning ticks: one click generates 86 locally and opens Print/Save PDF,
+with public-addresses-only export after. Or generate **86 together**
 (default, labels from 3; 1–200), each seed revealed one at a time to write on
-paper/metal, tick saved, hide/clear. Copy/download export is **public
-addresses only** (CSV/text) for the genesis list. No seed/private-key Excel
+paper/metal, tick saved, hide/clear — or **Print / Save PDF** paper
+wallets (one page per wallet: public address + seed, optional in-session
+password gate that does not encrypt paper/PDF; anyone with paper/PDF/
+printer copy can steal every wallet, own printer/offline save only).
+Copy/download export is separate and **public addresses only** (CSV/text)
+for the genesis list. No seed/private-key Excel
 for mainnet/original coins — a seed Excel is demo/testnet only. The offline
 page makes no network calls (`connect-src 'none'`).
 

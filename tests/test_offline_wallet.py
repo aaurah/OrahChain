@@ -56,6 +56,89 @@ class TestOfflineWallet(unittest.TestCase):
         self.assertNotIn("demoWalletsExcel(", bulk_js)
         self.assertNotIn("privateKey", bulk_js)
 
+    def test_bulk_print_save_pdf_password_gate_and_warnings(self):
+        page = offline_wallet_html()
+        for needle in ("Print / Save PDF paper wallets",
+                       "one page per wallet", "public address + 12-word seed",
+                       "Printer/PDF steals", "printer memory can steal",
+                       "Own printer only", "Save to Files → On My iPhone",
+                       "Fresh offline only for mainnet/original coins",
+                       "online-generated seeds are DEMO/TESTNET ONLY",
+                       "Optional password gate", "bulkPdfPassword",
+                       "bulkPdfPassword2", "setBulkPdfGate",
+                       "bulkPdfUnlockPassword", "unlockBulkPdf", "lockBulkPdf",
+                       "does <b>not</b> encrypt the paper or PDF",
+                       "paperPasswordHash", "paperPasswordMatches",
+                       "bulkPdfAck", 'id="printBulkPdf" disabled',
+                       "offlineBulkPaperWalletsHtml", "window.print()",
+                       "afterprint", "bulkPrintArea", "printing-bulk",
+                       "page-break-after:always",
+                       "bulkPdfSavedAck", "clearBulkSeeds",
+                       "Clear all seeds + unlock public addresses export",
+                       "Public addresses export below is separate"):
+            self.assertIn(needle, page, needle)
+        bulk_js = page.split("Bulk offline:", 1)[1]
+        self.assertNotIn("demoWalletsExcel(", bulk_js)
+        self.assertNotIn("privateKey", bulk_js)
+
+    def test_bulk_pdf_html_pages_and_cleared_seed_rejected(self):
+        script = f"""
+const w = require({json.dumps(ROOT + "/wallet/wallet.js")});
+(async () => {{
+  const bulk = await w.generateOfflineBulkWallets(3, 3);
+  const html = w.offlineBulkPaperWalletsHtml(bulk);
+  let clearedRejected = false;
+  try {{
+    w.offlineBulkPaperWalletsHtml([{{...bulk[0], phrase: null}}]);
+  }} catch (e) {{ clearedRejected = /already hidden/.test(e.message); }}
+  const gate = await w.paperPasswordHash("correct horse battery");
+  console.log(JSON.stringify({{
+    pages: (html.match(/paper-page/g) || []).length,
+    labels: [3,4,5].every(n => html.includes("Paper Wallet " + n)),
+    addresses: bulk.every(x => html.includes(x.address)),
+    seeds: bulk.every(x => x.phrase.split(" ").every((word,i) =>
+      html.includes((i+1) + ". " + word))),
+    warnings: html.includes("printer memory can steal") &&
+      html.includes("Fresh offline only for mainnet") &&
+      html.includes("DEMO/TESTNET ONLY"),
+    noPrivateKeyField: !html.includes("Private key (SECRET)"),
+    clearedRejected,
+    gateOk: await w.paperPasswordMatches("correct horse battery", gate),
+    gateBad: await w.paperPasswordMatches("wrong password", gate)
+  }}));
+}})();"""
+        out = subprocess.run(["node", "-e", script], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout),
+                         {"pages": 3, "labels": True, "addresses": True,
+                          "seeds": True, "warnings": True,
+                          "noPrivateKeyField": True, "clearedRejected": True,
+                          "gateOk": True, "gateBad": False})
+
+    def test_single_click_86_pdf_top_button(self):
+        page = offline_wallet_html()
+        for needle in ("Single click: 86 wallets PDF",
+                       "oneClickOfflineAck", "oneClickPdfAck",
+                       'id="oneClick86Pdf" class="one-click" disabled',
+                       "Create 86 wallets + PDF", "labels 3–88",
+                       "No extra steps", "generateBulkWallets(86, 3)",
+                       "printBulkPdfNow()", "oneClickExport",
+                       "Copy 86 public addresses only",
+                       "Download 86 public addresses CSV only",
+                       "Download 86 public addresses text only",
+                       "oneClickPdfSavedAck", "oneClickClearSeeds",
+                       "anyone with the paper/PDF/printer copy can steal",
+                       "no network calls"):
+            self.assertIn(needle, page, needle)
+        # top card comes before the save-page and single-wallet cards
+        self.assertLess(page.index("Single click: 86 wallets PDF"),
+                        page.index("1. Save this page before offline"))
+        self.assertLess(page.index("Single click: 86 wallets PDF"),
+                        page.index("2. Create offline wallet"))
+        bulk_js = page.split("/* Single click:", 1)[1]
+        self.assertNotIn("demoWalletsExcel(", bulk_js)
+        self.assertNotIn("privateKey", bulk_js)
+
     def test_bulk_generation_and_public_exports_no_seeds(self):
         script = f"""
 const w = require({json.dumps(ROOT + "/wallet/wallet.js")});

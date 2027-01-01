@@ -314,6 +314,50 @@ function paperWalletsHtml(wallets) {
 }
 
 
+/* ---- Offline bulk paper wallets: Print / Save PDF, LOCAL ONLY ----
+   One printed page per bulk wallet: public address + 12-word seed only
+   (bulk wallets deliberately carry no private-key field). Generated and
+   printed entirely in this browser; no network call. A printed page or
+   saved PDF is a plain-text secret: anyone with the paper, PDF, printer
+   copy or printer memory can steal that wallet. Fresh offline generation
+   only for mainnet/original coins; anything generated online is
+   DEMO/TESTNET ONLY and must never be reused for mainnet/real money.
+   An optional password gate in the page only locks the print button in
+   this browser session; it does NOT encrypt the paper or the PDF. */
+function offlineBulkPaperWalletsHtml(wallets) {
+  if (!Array.isArray(wallets) || !wallets.length)
+    throw new Error("Generate offline wallets first.");
+  const esc = v => String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  return wallets.map(w => {
+    if (!w || !Number.isInteger(w.number) ||
+        !/^0x[0-9a-fA-F]{40}$/.test(w.address || ""))
+      throw new Error("Bad offline bulk wallet in list.");
+    const words = String(w.phrase || "").trim().split(/\s+/).filter(Boolean);
+    if (words.length !== 12)
+      throw new Error("Wallet " + w.number + " seed already hidden/cleared — cannot print PDF. Reveal/write each remaining seed, or generate a fresh offline set.");
+    return "<section class=\"paper-page\">" +
+      "<h2>OrahChain Paper Wallet " + esc(w.number) + "</h2>" +
+      "<p class=\"paper-warn\"><b>SECRET PAPER WALLET. Anyone who sees this page, " +
+      "the saved PDF, a printer copy or printer memory can steal this wallet. " +
+      "Keep offline in a safe place. Never photo, screenshot, email, cloud-save or share.</b></p>" +
+      "<p class=\"paper-warn\"><b>Fresh offline only for mainnet/original coins. " +
+      "If this seed was generated online, it is DEMO/TESTNET ONLY — never reuse " +
+      "it for mainnet or real money. Mainnet still needs audit, legal, validators " +
+      "and genesis launch; this page alone creates no original coins or value.</b></p>" +
+      "<p><b>Planned founder allocation (label only, not a balance):</b> " +
+      esc(DEMO_ALLOCATION_ORAH) + " ORAH</p>" +
+      "<p><b>Public address (safe to share):</b></p><p class=\"paper-mono\">" +
+      esc(w.address.toLowerCase()) + "</p>" +
+      "<p><b>12-word seed phrase (SECRET):</b></p><p class=\"paper-seed\">" +
+      esc(words.map((word, i) => (i + 1) + ". " + word).join("  ")) + "</p>" +
+      "<p>Restore only in a trusted offline/hardware wallet flow. Never paste a " +
+      "real/mainnet seed phrase into any website. Share the public address only " +
+      "for the genesis list.</p>" +
+      "</section>";
+  }).join("\n");
+}
+
 /* ---- Local wallet lock: password / PIN / passkey gate ----
    Password and PIN are never stored in plain text and never sent to a
    server. Only a salted PBKDF2 hash is kept in this browser. This is a
@@ -421,5 +465,6 @@ if (typeof module !== "undefined") module.exports =
     publicAddressesText, demoWalletsExcel, demoAddressesCsv, exportManyEncrypted,
     importManyEncrypted, saveTextFile, privateKeyFromInput, parseWalletFileAddresses,
     paperPasswordHash, paperPasswordMatches, paperWalletsHtml,
+    offlineBulkPaperWalletsHtml,
     validateWalletPassword, validateWalletPin, walletCredentialHash,
     walletCredentialMatches, passkeySupported };
