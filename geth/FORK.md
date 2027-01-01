@@ -1,10 +1,10 @@
 # Fork repo scaffold
-Attempted 2027-01-01 via GitHub connector: fork ethereum/go-ethereum ->
-403 Resource not accessible by integration (same limit as repo create).
-Manual step for Parminder (1 minute): github.com/ethereum/go-ethereum ->
-Fork -> owner aaurah, name go-ethereum -> Create fork. Then select
-aaurah/go-ethereum in Muse GitHub app repositories and say
-"push geth fork scaffold". Aura then: branch orahchain-testnet from pinned
-release tag, minimal params patch (UPSTREAM.md), CI build, devnet scripts
-from this folder, no keys/mainnet.
-Until then this repo (aaurah/OrahChain geth/) is the scaffold source.
+Fork created by Parminder 2027-01-01: `aaurah/go-ethereum` (from
+ethereum/go-ethereum). Branch `orahchain-testnet`, scaffold under
+`orahchain/` (mirrors `aaurah/OrahChain` `geth/`). Pinned upstream
+release `v1.17.12` — see UPSTREAM.md (rebase onto tag before public
+testnet build). CI: `.github/workflows/orahchain-ci.yml` in the fork.
+Devnet scripts are path-relative and work in both layouts:
+`bash orahchain/scripts/devnet_up.sh` (fork) or
+`bash geth/scripts/devnet_up.sh` (OrahChain repo).
+No keys/mainnet/sale.
