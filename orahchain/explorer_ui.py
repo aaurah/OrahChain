@@ -9,7 +9,7 @@ import html, time
 from .core import COIN, MAX_SUPPLY, TARGET_BLOCK_MS, CHAIN_ID
 
 CSS = """
-*{box-sizing:border-box}html,body{overflow-x:hidden}
+*{box-sizing:border-box}html,body{overflow-x:hidden}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:#050b14;color:#f4f8ff;
 font-family:Inter,system-ui,-apple-system,sans-serif}
 body::before{content:"";position:fixed;inset:0;z-index:-1;
@@ -18,16 +18,16 @@ radial-gradient(680px 540px at 96% 2%,rgba(139,92,255,.20),transparent 64%),
 radial-gradient(560px 520px at 50% 112%,rgba(0,255,163,.10),transparent 65%),#050b14}
 a{color:#6ee7ff}.wrap{max-width:980px;margin:0 auto;padding:18px 16px 64px}
 header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;
-gap:12px;padding:13px 16px;background:rgba(4,10,18,.88);backdrop-filter:blur(18px);
+gap:8px;padding:10px 12px;flex-wrap:nowrap;background:rgba(4,10,18,.88);backdrop-filter:blur(18px);
 border-bottom:1px solid rgba(130,220,255,.16)}
-.logo{font-size:24px;font-weight:950;letter-spacing:-.03em;color:#fff;text-decoration:none}
+.logo{font-size:21px;white-space:nowrap;display:flex;align-items:center;gap:6px;min-width:0;font-weight:950;letter-spacing:-.03em;color:#fff;text-decoration:none}
 .logo .inf{color:#00ffa3}.net{font-size:12px;font-weight:900;color:#00ffa3;border:1px solid rgba(0,255,163,.4);
-padding:5px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}
-.hbtns{display:flex;gap:9px;align-items:center}
+padding:4px 8px;border-radius:999px;white-space:nowrap}
+.hbtns{display:flex;gap:7px;align-items:center;flex:0 0 auto}
 .signin{color:#00131f;background:linear-gradient(92deg,#00e5ff,#00ffa3);font-weight:900;
-text-decoration:none;padding:10px 16px;border-radius:999px}
+text-decoration:none;padding:9px 13px;border-radius:999px;white-space:nowrap;font-size:15px;line-height:1}
 .burger{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(130,220,255,.25);
-font-size:22px;width:46px;height:46px;border-radius:14px;cursor:pointer}
+font-size:19px;width:40px;height:40px;flex:0 0 auto;border-radius:14px;cursor:pointer}
 #drawer{display:none;background:rgba(6,14,24,.97);border-bottom:1px solid rgba(130,220,255,.18);
 padding:8px 18px 20px}#drawer.open{display:block}
 #drawer a{display:flex;justify-content:space-between;color:#fff;text-decoration:none;font-size:21px;
@@ -93,9 +93,36 @@ border:1px solid rgba(130,220,255,.25);font-size:17px;margin:8px 0}
 .sbtn{width:100%;padding:16px;border-radius:15px;margin:7px 0;font-size:17px;font-weight:900;
 background:#0b1624;color:#fff;border:1px solid rgba(130,220,255,.25);cursor:not-allowed;opacity:.65}
 .half{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-@media(max-width:640px){.blockcards{grid-template-columns:1fr}.grid{grid-template-columns:1fr}
-.fee{grid-template-columns:1fr}.fee>div:first-child{border-right:0;border-bottom:1px solid rgba(255,255,255,.1)}
-.blockrow .cols{grid-template-columns:1fr 1fr}.plan{flex-direction:column;align-items:flex-start}}
+@media(max-width:640px){
+body{font-size:15px;line-height:1.45}.wrap{padding:12px 12px 44px}
+header{padding:9px 10px;gap:7px}.logo{font-size:19px;gap:5px}.net{font-size:11px;padding:3px 7px}
+.signin{font-size:14px;padding:8px 11px;white-space:nowrap}.burger{width:38px;height:38px;font-size:18px;border-radius:11px}
+#drawer{padding:4px 14px 16px}#drawer a{font-size:17px;padding:13px 2px}
+.netrow{gap:9px}.netrow select{padding:10px;font-size:16px}
+h1{font-size:31px;line-height:1.08;letter-spacing:-.035em;margin:20px 0 12px}
+h2{font-size:23px;line-height:1.15;margin:28px 0 6px}h3{font-size:17px;margin:4px 0 7px}
+.sub{font-size:14.5px;line-height:1.45}.warn{font-size:14px;line-height:1.4;padding:11px 12px;border-radius:15px;margin:12px 0}
+.search{margin:14px auto 4px;border-radius:15px}.search input{font-size:16px;padding:13px 12px}
+.search button{font-size:18px;padding:0 18px;flex:0 0 auto}
+.blockcards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 2px}
+.bcard{padding:11px 9px;border-radius:15px;min-width:0}.bcard b{font-size:16px}
+.bcard small{font-size:11px;line-height:1.35;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:normal}
+.bcard .tag{top:-9px;right:8px;font-size:10px;padding:2px 7px}
+.live{font-size:13px}.stat{padding:14px 15px;border-radius:17px;margin:9px 0}
+.stat .k{font-size:15px}.stat .d{font-size:12.5px}.stat .v{font-size:24px}.stat .v small{font-size:13px}
+.fee{grid-template-columns:1fr 1fr}.fee>div{padding:14px 15px}
+.blockrow{padding:15px 2px}.blockrow .cols{gap:6px 14px}.blockrow .lab{font-size:11px}
+.blockrow .val{font-size:14.5px;margin-bottom:6px}.height{font-size:18px}
+.btn{padding:12px 17px;border-radius:14px;font-size:15px}
+.card{padding:16px;border-radius:19px;margin:11px 0}.grid{grid-template-columns:1fr;gap:10px}
+.plan{padding:15px;border-radius:17px}.price{font-size:21px}
+code,.mono{font-size:12.5px}pre{padding:12px;border-radius:14px;font-size:12.5px}
+details{padding:13px 2px}summary{font-size:16px}
+.signcard{margin:22px auto;padding:24px 18px;border-radius:22px}
+.signcard h1{font-size:27px!important}.signcard input{padding:13px;font-size:16px}
+.sbtn{padding:13px;font-size:15px}.foot{font-size:13px;margin-top:32px}
+}
+@media(max-width:380px){.logo{font-size:17px}.net{display:none}h1{font-size:28px}.search input{padding:12px 10px}}
 """
 
 def _age(ts, now=None):
@@ -109,7 +136,7 @@ def layout(title, body):
     return f"""<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>{html.escape(title)} — OrahChain</title><style>{CSS}</style></head><body>
-<header><a class=logo href=/><span class=inf>∞</span> OrahChain<span class=net>Testnet ORAH</span></a>
+<header><a class=logo href=/><span class=inf>∞</span> OrahChain<span class=net>Testnet</span></a>
 <div class=hbtns><a class=signin href=/signin>Sign in</a>
 <button class=burger aria-label=Menu onclick="document.getElementById('drawer').classList.toggle('open')">☰</button></div></header>
 <nav id=drawer>

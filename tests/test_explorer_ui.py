@@ -45,6 +45,15 @@ class ExplorerUI(unittest.TestCase):
         self.assertIn("disabled", h)
         self.assertNotIn("<form", h)
 
+    def test_mobile_compact_alignment(self):
+        for x in ["-webkit-text-size-adjust:100%","flex-wrap:nowrap",
+                  ".signin{font-size:14px","white-space:nowrap",
+                  "h1{font-size:31px",".search input{font-size:16px",
+                  "grid-template-columns:repeat(3,minmax(0,1fr))",
+                  ".bcard{padding:11px 9px"]:
+            self.assertIn(x,self.home)
+        self.assertIn("<span class=net>Testnet</span>",self.home)
+
     def test_tools_settings(self):
         self.assertIn("unit converter", tools_html())
         self.assertIn("Address format check", tools_html())
